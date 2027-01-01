@@ -81,18 +81,19 @@ Comprobación opcional de TypeScript:
 pnpm typecheck
 ```
 
-## Opciones de la consola (fondo, música, pista y audio)
+## Centro de control (fondo, música, volumen y descargas)
 
-Las opciones están agrupadas en un único muelle (esquina inferior derecha) con cuatro controles que se iluminan al seleccionarse:
+Todas las opciones están organizadas en un único **Centro de control** flotante (esquina inferior derecha) que se abre y se cierra con el botón **Opciones**. El panel se puede ocultar por completo con el botón de ojo: queda un asa discreta «Mostrar opciones» para volver a mostrarlo (el estado se recuerda en el navegador). Cada grupo se puede plegar o desplegar por separado:
 
-- **Fondo**: alterna entre el fondo oscuro y el fondo blanco (modo claro).
-- **Música**: reproduce o pausa la música de fondo; mientras suena muestra un ecualizador animado. Usa dos temas originales de estilo cyber/synthwave oscuro sintetizados en vivo con Web Audio (`lib/hacker-audio.ts`: bajo con subgraves, arpegio con delay, percusión electrónica, pad con reverb y bombeo sidechain).
-- **Pista**: abre el reproductor, donde se puede elegir una pista incluida, subir o bajar el volumen, cargar un archivo de audio local del dispositivo (se reproduce sin Internet y el navegador lo recuerda en IndexedDB cuando está disponible) y pulsar «Guardar audio en mi dispositivo» para descargar la pista activa (o el archivo local cargado).
-- **Audio**: descarga directamente la pista activa en formato MP3 (o el archivo local cargado).
+- **01 · Entorno**: cambia entre **Fondo oscuro** (terminal neón) y **Fondo blanco** (modo claro de alto contraste).
+- **02 · Música de fondo**: reproduce o pausa la música con un ecualizador animado, elige la pista incluida (con descarga individual de cada audio) o un archivo local, ajusta el **Volumen** con su deslizador y **Carga audio local** (se reproduce sin Internet y el navegador lo recuerda en IndexedDB cuando está disponible). Usa dos temas originales de estilo cyber/synthwave oscuro sintetizados en vivo con Web Audio (`lib/hacker-audio.ts`: bajo con subgraves, arpegio con delay, percusión electrónica, pad con reverb y bombeo sidechain).
+- **03 · Descargas**: botón **Descargar pista activa** para bajar en MP3 la pista seleccionada (o el archivo local cargado). Cada pista de la lista de música tiene además su propio botón de descarga de audio.
+
+El panel se cierra con Escape o pulsando fuera de él, y el foco vuelve al botón **Opciones**.
 
 ## Secciones de licencias
 
-La pantalla de licencias muestra cuatro secciones: **Generar licencia VIP** (seleccionada por defecto, con placa dorada animada), **Validar licencia**, **Validar existente** y **MASTER_PASSWORD_HASH**. La antigua sección «Generar licencia existente» ya no aparece en la interfaz; si una visita tenía esa sección guardada, se abre la sección VIP. Detrás del encabezado UPLINK_LICENSES se dibuja un fondo suave y ligero (`components/hacker/console-backdrop.tsx`: columnas tenues de hexadecimal, motas de datos y un barrido horizontal a 24 fps, sin sombras; se congela con «reducir movimiento» o ahorro de datos y se detiene con la pestaña oculta).
+La pantalla de licencias muestra cuatro secciones: **Generar licencia VIP** (seleccionada por defecto, con placa dorada animada), **Validar licencia**, **Validar existente** y **MASTER_PASSWORD_HASH**. La antigua sección «Generar licencia existente» ya no aparece en la interfaz; si una visita tenía esa sección guardada, se abre la sección VIP. Detrás del encabezado UPLINK_LICENSES se dibuja un fondo suave y ligero (`components/hacker/console-backdrop.tsx`: columnas tenues de hexadecimal, motas de datos y un barrido horizontal a 24 fps, sin sombras; se congela con «reducir movimiento» o ahorro de datos y se detiene con la pestaña oculta). Encima se añade la capa visual «most wanted»: sello **Most wanted** junto al título, cinta de expediente con el objetivo y la prioridad (`components/hacker/wanted-dossier.tsx`), marco de objetivo alrededor del logotipo, radar de vigilancia en la esquina inferior izquierda y raíl lateral «FBI CYBER DIVISION · MOST WANTED» en pantallas grandes (`components/hacker/hud-frame.tsx`). Todos los efectos nuevos respetan «reducir movimiento».
 
 Las copias offline de las pistas incluidas están en `public/audio/` (`protocolo-oscuro.mp3` y `pulso-neon.mp3`), de modo que la app y las descargas funcionan sin conexión en PC, laptop, tablet y móvil. Son composiciones propias, sin música con derechos de autor. El nombre del archivo descargado es `uplink-protocolo-oscuro.mp3` o `uplink-pulso-neon.mp3` (el del archivo local si se cargó uno); el navegador lo guarda en su carpeta de descargas habitual. Si se cambia la composición en `lib/hacker-audio.ts`, las copias MP3 pueden regenerarse con `pnpm audio:generate` o `node scripts/generate-audio.mjs` (requiere `ffmpeg` con `libmp3lame`).
 

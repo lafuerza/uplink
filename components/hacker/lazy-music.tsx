@@ -3,14 +3,14 @@
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
 
-const HackerMusic = dynamic(
-  () => import("@/components/hacker/hacker-music").then((module) => module.HackerMusic),
+const ControlDeck = dynamic(
+  () => import("@/components/hacker/control-deck").then((module) => module.ControlDeck),
   { ssr: false }
 )
 
 /**
- * Monta el reproductor cuando el navegador queda libre, para que su código (síntesis de audio
- * e IndexedDB) no compita con la carga inicial ni con conexiones lentas.
+ * Monta el centro de control cuando el navegador queda libre, para que su código
+ * (síntesis de audio e IndexedDB) no compita con la carga inicial ni con conexiones lentas.
  */
 export function LazyMusic() {
   const [ready, setReady] = useState(false)
@@ -37,5 +37,5 @@ export function LazyMusic() {
   }, [])
 
   if (!ready) return null
-  return <HackerMusic />
+  return <ControlDeck />
 }
