@@ -61,7 +61,7 @@ Las contraseñas de acceso a UPLINK Licenses y de administrador viven en un arch
 }
 ```
 
-Como el archivo forma parte del repositorio, la aplicación usa las mismas contraseñas en local (sin Internet) y en el despliegue (online), sin depender de variables de entorno. `lib/credentials.ts` las expone a `lib/access.ts` (acceso a la interfaz) y `lib/admin-secret.ts` (clave de administrador que piden «Generar licencia existente», «Generar licencia VIP» y «Validar existente»).
+Como el archivo forma parte del repositorio, la aplicación usa las mismas contraseñas en local (sin Internet) y en el despliegue (online), sin depender de variables de entorno. `lib/credentials.ts` las expone a `lib/access.ts` (acceso a la interfaz) y `lib/admin-secret.ts` (clave de administrador que piden «Generar licencia VIP», «Validar existente» y la sección oculta de generación estándar).
 
 Si un proyecto define además `UPLINK_ACCESS_PASSWORD` o `LICENSE_ADMIN_SECRET`, esas variables de entorno tienen prioridad sobre el archivo. Si hay varias variables de acceso numeradas (`UPLINK_ACCESS_PASSWORD_2`, `UPLINK_ACCESS_PASSWORD_3`…), se usa la de número más alto.
 
@@ -81,13 +81,18 @@ Comprobación opcional de TypeScript:
 pnpm typecheck
 ```
 
-## Música de fondo y audio offline
+## Opciones de la consola (fondo, música, pista y audio)
 
-El botón de música (esquina inferior derecha) reproduce dos temas originales de estilo cyber/synthwave oscuro sintetizados en vivo con Web Audio (`lib/hacker-audio.ts`: bajo con subgraves, arpegio con delay, percusión electrónica, pad con reverb y bombeo sidechain). El botón de descarga de la esquina inferior derecha (icono de flecha hacia abajo, junto al de música) descarga directamente la pista activa en formato MP3. El botón de controles que está encima del de música abre el reproductor, donde se puede:
+Las opciones están agrupadas en un único muelle (esquina inferior derecha) con cuatro controles que se iluminan al seleccionarse:
 
-- elegir una pista incluida, ejecutarla o pausarla y ajustar el volumen;
-- cargar un archivo de audio local del dispositivo (se reproduce sin Internet y el navegador lo recuerda en IndexedDB cuando está disponible);
-- pulsar «Guardar audio en mi dispositivo» para descargar la pista activa (o el archivo local cargado).
+- **Fondo**: alterna entre el fondo oscuro y el fondo blanco (modo claro).
+- **Música**: reproduce o pausa la música de fondo; mientras suena muestra un ecualizador animado. Usa dos temas originales de estilo cyber/synthwave oscuro sintetizados en vivo con Web Audio (`lib/hacker-audio.ts`: bajo con subgraves, arpegio con delay, percusión electrónica, pad con reverb y bombeo sidechain).
+- **Pista**: abre el reproductor, donde se puede elegir una pista incluida, subir o bajar el volumen, cargar un archivo de audio local del dispositivo (se reproduce sin Internet y el navegador lo recuerda en IndexedDB cuando está disponible) y pulsar «Guardar audio en mi dispositivo» para descargar la pista activa (o el archivo local cargado).
+- **Audio**: descarga directamente la pista activa en formato MP3 (o el archivo local cargado).
+
+## Secciones de licencias
+
+La pantalla de licencias muestra cuatro secciones: **Generar licencia VIP** (seleccionada por defecto, con placa dorada animada), **Validar licencia**, **Validar existente** y **MASTER_PASSWORD_HASH**. La antigua sección «Generar licencia existente» ya no aparece en la interfaz; si una visita tenía esa sección guardada, se abre la sección VIP. Detrás del encabezado UPLINK_LICENSES se dibuja un fondo suave y ligero (`components/hacker/console-backdrop.tsx`: columnas tenues de hexadecimal, motas de datos y un barrido horizontal a 24 fps, sin sombras; se congela con «reducir movimiento» o ahorro de datos y se detiene con la pestaña oculta).
 
 Las copias offline de las pistas incluidas están en `public/audio/` (`protocolo-oscuro.mp3` y `pulso-neon.mp3`), de modo que la app y las descargas funcionan sin conexión en PC, laptop, tablet y móvil. Son composiciones propias, sin música con derechos de autor. El nombre del archivo descargado es `uplink-protocolo-oscuro.mp3` o `uplink-pulso-neon.mp3` (el del archivo local si se cargó uno); el navegador lo guarda en su carpeta de descargas habitual. Si se cambia la composición en `lib/hacker-audio.ts`, las copias MP3 pueden regenerarse con `pnpm audio:generate` o `node scripts/generate-audio.mjs` (requiere `ffmpeg` con `libmp3lame`).
 

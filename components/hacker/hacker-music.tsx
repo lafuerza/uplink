@@ -2,16 +2,17 @@
 
 import {
   Download,
-  Music,
+  Moon,
   Pause,
   Play,
   SlidersHorizontal,
+  Sun,
   Trash2,
   Upload,
-  VolumeX,
   X,
 } from "lucide-react"
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react"
+import { useTheme } from "next-themes"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react"
 import { clearLocalTrack, loadLocalTrack, saveLocalTrack } from "@/lib/audio-store"
 import {
   DEFAULT_TRACK_ID,
@@ -42,24 +43,24 @@ function isAudioFile(file: File) {
   return /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|webm)$/i.test(file.name)
 }
 
-function triggerDownload(url: string, fileName: string) {
-  const anchor = document.createElement("a")
-  anchor.href = url
-  anchor.download = fileName
-  anchor.rel = "noopener"
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-}
+const subscribeToNothing = () => () => {}
 
 /**
- * Reproductor de música de fondo: dos temas originales sintetizados en vivo con Web Audio
- * (bajo, arpegio, percusión y pad), carga de audio local recordado en IndexedDB,
- * control de volumen y descarga de la pista activa para escucharla sin conexión.
- * El navegador bloquea el audio sin un gesto previo, así que la preferencia guardada
- * se reanuda con el primer clic o tecla de la visita.
+ * Muelle de opciones de la consola: fondo claro/oscuro, música de fondo, pista y volumen,
+ * y descarga de la pista activa. Dos temas originales sintetizados en vivo con Web Audio
+ * (bajo, arpegio, percusión y pad), carga de audio local recordado en IndexedDB y
+ * descarga para escucharla sin conexión. El navegador bloquea el audio sin un gesto
+ * previo, así que la preferencia guardada se reanuda con el primer clic o tecla.
  */
 export function HackerMusic() {
+  const { resolvedTheme, setTheme } = useTheme()
+  const themeMounted = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
+  const isDark = themeMounted && resolvedTheme === "dark"
+
   const [panelOpen, setPanelOpen] = useState(false)
   const [selection, setSelection] = useState<Selection>(DEFAULT_TRACK_ID)
   const [localTrack, setLocalTrack] = useState<LocalTrack | null>(null)
@@ -67,10 +68,12 @@ export function HackerMusic() {
   const [volume, setVolume] = useState(0.7)
   const [notice, setNotice] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
+  const [downloadPulse, setDownloadPulse] = useState(false)
 
   const engineRef = useRef<HackerMusicEngine | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
+  const downloadTimerRef = useRef<number | null>(null)
   const optionsToggleRef = useRef<HTMLButtonElement | null>(null)
   const selectionRef = useRef<Selection>(DEFAULT_TRACK_ID)
   const localRef = useRef<LocalTrack | null>(null)
@@ -393,20 +396,16 @@ export function HackerMusic() {
     }
   }, [stopPlayback])
 
-  const handleDownload = useCallback(() => {
-    setNotice(null)
-    const current = selectionRef.current
-    if (current === LOCAL_ID) {
-      const local = localRef.current
-      if (!local) {
-        setNotice("Carga un archivo local para descargarlo.")
-        return
-      }
-      triggerDownload(local.url, local.name)
-      return
+  const handleDownloadPulse = useCallback(() => {
+    setDownloadPulse(true)
+    if (downloadTimerRef.current) window.clearTimeout(downloadTimerRef.current)
+    downloadTimerRef.current = window.setTimeout(() => setDownloadPulse(false), 1500)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (downloadTimerRef.current) window.clearTimeout(downloadTimerRef.current)
     }
-    const track = SYNTH_TRACKS.find((item) => item.id === current) ?? SYNTH_TRACKS[0]
-    triggerDownload(track.file, track.fileName)
   }, [])
 
   const activeTrack = selection === LOCAL_ID ? null : SYNTH_TRACKS.find((item) => item.id === selection) ?? SYNTH_TRACKS[0]
@@ -416,7 +415,9 @@ export function HackerMusic() {
     selection === LOCAL_ID
       ? `Descargar archivo local: ${localTrack?.name ?? "audio"}`
       : `Descargar pista activa: ${activeTrack?.title ?? "música de fondo"} (MP3)`
-  const label = playing ? "Pausar música de fondo" : "Reproducir música de fondo"
+  const playLabel = playing ? "Pausar música de fondo" : "Reproducir música de fondo"
+  const themeLabel = isDark ? "Cambiar a fondo blanco" : "Cambiar a fondo oscuro"
+  const optionsLabel = panelOpen ? "Cerrar opciones de música" : "Elegir pista, volumen y cargar audio"
 
   return (
     <>
@@ -509,10 +510,27 @@ export function HackerMusic() {
             />
           </div>
 
-          <button type="button" className="music-btn music-btn-ghost" onClick={handleDownload}>
-            <Download className="size-4" aria-hidden="true" />
-            Guardar audio en mi dispositivo
-          </button>
+          {downloadHref && downloadName ? (
+            <a
+              href={downloadHref}
+              download={downloadName}
+              className="music-btn music-btn-ghost"
+              data-active={downloadPulse ? "true" : undefined}
+              onClick={handleDownloadPulse}
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Guardar audio en mi dispositivo
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="music-btn music-btn-ghost"
+              onClick={() => setNotice("Carga un archivo de audio local para descargarlo.")}
+            >
+              <Download className="size-4" aria-hidden="true" />
+              Guardar audio en mi dispositivo
+            </button>
+          )}
 
           <div className="music-meta">
             <p className="music-hint">
@@ -540,46 +558,82 @@ export function HackerMusic() {
         </section>
       )}
 
-      {downloadHref && downloadName ? (
-        <a
-          href={downloadHref}
-          download={downloadName}
-          aria-label={downloadDescription}
-          title={downloadDescription}
-          className="music-download-toggle surface-glass surface-elevated fixed right-48 bottom-6 z-50 inline-flex size-12 items-center justify-center rounded-full border border-border text-foreground transition-transform duration-200 hover:scale-105 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+      <div role="group" aria-label="Opciones de la consola" className="console-dock surface-glass surface-elevated">
+        <button
+          type="button"
+          className="dock-btn"
+          data-active={themeMounted && !isDark ? "true" : undefined}
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          aria-pressed={themeMounted ? !isDark : undefined}
+          aria-label={themeLabel}
+          title={themeLabel}
         >
-          <Download aria-hidden="true" className="size-5" />
-        </a>
-      ) : null}
+          <span className="dock-btn-icon" aria-hidden="true">
+            {isDark ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+          </span>
+          <span className="dock-btn-label">Fondo</span>
+        </button>
 
-      <button
-        ref={optionsToggleRef}
-        type="button"
-        onClick={() => setPanelOpen((open) => !open)}
-        aria-label={panelOpen ? "Cerrar reproductor de música" : "Abrir reproductor de música"}
-        aria-expanded={panelOpen}
-        aria-controls={panelOpen ? "hacker-music-panel" : undefined}
-        title="Elegir pista, volumen y descargar audio"
-        className="music-options-toggle surface-glass surface-elevated fixed right-34 bottom-20 z-50 inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
-      >
-        <SlidersHorizontal aria-hidden="true" className="size-4" />
-      </button>
+        <span className="dock-divider" aria-hidden="true" />
 
-      <button
-        type="button"
-        onClick={() => void togglePlayback()}
-        aria-label={label}
-        aria-pressed={playing}
-        title={label}
-        data-playing={playing ? "true" : undefined}
-        className="music-toggle surface-glass surface-elevated fixed right-34 bottom-6 z-50 inline-flex size-12 items-center justify-center rounded-full border border-border text-foreground transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
-      >
-        {playing ? (
-          <Music aria-hidden="true" className="size-5" />
-        ) : (
-          <VolumeX aria-hidden="true" className="size-5" />
-        )}
-      </button>
+        <button
+          type="button"
+          className="dock-btn"
+          data-active={playing ? "true" : undefined}
+          onClick={() => void togglePlayback()}
+          aria-pressed={playing}
+          aria-label={playLabel}
+          title={playLabel}
+        >
+          <span className="dock-btn-icon" aria-hidden="true">
+            {playing ? (
+              <span className="dock-eq">
+                <span />
+                <span />
+                <span />
+                <span />
+              </span>
+            ) : (
+              <Play className="size-[18px]" />
+            )}
+          </span>
+          <span className="dock-btn-label">Música</span>
+        </button>
+
+        <button
+          ref={optionsToggleRef}
+          type="button"
+          className="dock-btn"
+          data-active={panelOpen ? "true" : undefined}
+          onClick={() => setPanelOpen((open) => !open)}
+          aria-label={optionsLabel}
+          aria-expanded={panelOpen}
+          aria-controls={panelOpen ? "hacker-music-panel" : undefined}
+          title="Elegir pista, volumen y cargar audio"
+        >
+          <span className="dock-btn-icon" aria-hidden="true">
+            <SlidersHorizontal className="size-[18px]" />
+          </span>
+          <span className="dock-btn-label">Pista</span>
+        </button>
+
+        {downloadHref && downloadName ? (
+          <a
+            href={downloadHref}
+            download={downloadName}
+            aria-label={downloadDescription}
+            title={downloadDescription}
+            data-active={downloadPulse ? "true" : undefined}
+            onClick={handleDownloadPulse}
+            className="dock-btn"
+          >
+            <span className="dock-btn-icon" aria-hidden="true">
+              <Download className="size-[18px]" />
+            </span>
+            <span className="dock-btn-label">Audio</span>
+          </a>
+        ) : null}
+      </div>
     </>
   )
 }

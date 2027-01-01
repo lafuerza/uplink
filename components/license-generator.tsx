@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react"
 import { logoutAction } from "@/lib/access-actions"
 import { BrandMark } from "@/components/brand-mark"
+import { ConsoleBackdrop } from "@/components/hacker/console-backdrop"
 import { HudTicker } from "@/components/hacker/hud-ticker"
 import { Button } from "@/components/ui/button"
 import { LicenseFormatCard } from "@/components/license/license-format-card"
@@ -12,7 +13,9 @@ interface LicenseGeneratorProps {
 
 export default function LicenseGenerator({ initialSection }: LicenseGeneratorProps) {
   return (
-    <div className="min-h-screen bg-console">
+    <div className="relative isolate min-h-screen bg-console">
+      <ConsoleBackdrop />
+      <div className="relative z-10">
       <header className="sticky top-0 z-10 border-b border-border/70 surface-glass header-scan">
         <HudTicker />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 pb-5 pt-4 md:px-8">
@@ -47,6 +50,7 @@ export default function LicenseGenerator({ initialSection }: LicenseGeneratorPro
 
         <LicenseFormatCard />
       </main>
+      </div>
     </div>
   )
 }

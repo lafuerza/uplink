@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Share_Tech_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { MatrixRain } from '@/components/matrix-rain'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { BrandSpotlight } from '@/components/brand-spotlight'
 import { LazyMusic } from '@/components/hacker/lazy-music'
 import { BootSequence } from '@/components/hacker/boot-sequence'
@@ -35,7 +34,6 @@ export default function RootLayout({
           <MatrixRain />
           <HudFrame />
           <div className="relative z-10">{children}</div>
-          <ThemeToggle />
           <LazyMusic />
           <BrandSpotlight />
           <BreachFx />

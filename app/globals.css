@@ -1226,6 +1226,7 @@ code {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
+  overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--warning) 82%, transparent);
   background: linear-gradient(135deg, var(--warning), color-mix(in oklab, var(--warning) 68%, var(--primary)));
   box-shadow:
@@ -1237,8 +1238,45 @@ code {
   transition: opacity 0.32s ease;
 }
 
+/* Destello que recorre la placa VIP mientras está seleccionada */
+.license-nav-indicator-vip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, oklch(1 0 0 / 0.42) 50%, transparent 68%);
+  transform: translateX(-130%);
+}
+
 .license-nav-indicator[data-tone="vip"] .license-nav-indicator-vip {
   opacity: 1;
+}
+
+.license-nav-indicator[data-tone="vip"] .license-nav-indicator-vip::after {
+  animation: vip-plate-sheen 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Halo dorado que late alrededor de la opción VIP seleccionada */
+.license-nav-indicator[data-tone="vip"] {
+  animation: vip-plate-halo 3.4s ease-in-out infinite;
+}
+
+@keyframes vip-plate-sheen {
+  0%, 58% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+@keyframes vip-plate-halo {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--warning) 24%, transparent),
+      0 14px 30px -16px color-mix(in oklab, var(--warning) 65%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--warning) 52%, transparent),
+      0 18px 40px -12px color-mix(in oklab, var(--warning) 88%, transparent);
+  }
 }
 
 .license-nav-tab {
@@ -1470,6 +1508,16 @@ code {
   border-color: color-mix(in oklab, var(--warning-foreground) 26%, transparent);
   background-color: color-mix(in oklab, var(--warning-foreground) 14%, transparent);
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.3);
+  animation: vip-crown-float 2.8s ease-in-out infinite;
+}
+
+.license-nav-tab[data-variant="vip"][data-state="active"] .license-nav-check {
+  animation: dock-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vip-crown-float {
+  0%, 100% { transform: translateY(-1px) rotate(-3deg); }
+  50% { transform: translateY(-2px) rotate(3deg); }
 }
 
 .license-nav-tab[data-variant="vip"][data-state="active"] .license-nav-hint {
@@ -1499,11 +1547,11 @@ code {
   }
 }
 
-/* Escritorio: cinco columnas iguales con etiquetas de salto equilibrado */
+/* Escritorio: cuatro columnas iguales con etiquetas de salto equilibrado */
 @media (min-width: 64rem) {
   .license-nav-scroll {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     overflow: visible;
     scroll-snap-type: none;
   }
@@ -1653,13 +1701,25 @@ code {
   50% { box-shadow: 0 0 22px -6px var(--neon); filter: saturate(1.06); }
 }
 
-/* Panel VIP */
+/* Panel VIP: borde dorado con halo que respira */
 .vip-panel {
-  border-color: color-mix(in oklab, var(--neon) 34%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--neon) 14%, transparent),
-    0 0 0 1px color-mix(in oklab, var(--neon) 10%, transparent),
-    0 26px 70px -34px color-mix(in oklab, var(--neon) 40%, transparent);
+  border-color: color-mix(in oklab, var(--warning) 34%, var(--neon) 24%);
+  animation: vip-panel-glow 5.6s ease-in-out infinite;
+}
+
+@keyframes vip-panel-glow {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--warning) 18%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--warning) 14%, transparent),
+      0 26px 70px -34px color-mix(in oklab, var(--neon) 42%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--warning) 36%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--warning) 38%, transparent),
+      0 28px 80px -30px color-mix(in oklab, var(--warning) 42%, transparent);
+  }
 }
 
 .vip-panel [data-slot="card-title"] {
@@ -1745,7 +1805,12 @@ code {
   .tab-enter,
   .stagger-fields > *,
   .vip-badge,
+  .vip-panel,
   .vip-result,
+  .license-nav-indicator[data-tone="vip"],
+  .license-nav-indicator[data-tone="vip"] .license-nav-indicator-vip::after,
+  .license-nav-tab[data-variant="vip"][data-state="active"] .license-nav-icon,
+  .license-nav-tab[data-variant="vip"][data-state="active"] .license-nav-check,
   .hacker-chip-infinite[data-active="true"],
   [data-slot="button"][class*="bg-primary"]::after {
     animation: none;
@@ -2468,8 +2533,8 @@ code {
 
 .music-panel {
   position: fixed;
-  right: 1.5rem;
-  bottom: 5rem;
+  right: 1.25rem;
+  bottom: 5.2rem;
   z-index: 55;
   display: flex;
   flex-direction: column;
@@ -2607,6 +2672,7 @@ code {
   background: color-mix(in oklab, var(--background) 62%, transparent);
   color: var(--foreground);
   font-family: var(--font-mono);
+  text-decoration: none;
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2656,6 +2722,12 @@ code {
 .music-btn-ghost:hover {
   border-color: color-mix(in oklab, var(--warning) 68%, transparent);
   background: color-mix(in oklab, var(--warning) 15%, transparent);
+}
+
+.music-btn-ghost[data-active="true"] {
+  border-color: var(--warning);
+  background: color-mix(in oklab, var(--warning) 24%, transparent);
+  box-shadow: 0 0 18px -8px color-mix(in oklab, var(--warning) 70%, transparent);
 }
 
 .music-range {
@@ -2734,6 +2806,177 @@ code {
   .music-icon-btn,
   .music-select {
     transition: none;
+  }
+}
+
+/* ---------- Muelle de opciones de la consola ---------- */
+
+.console-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--neon) 14%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--neon) 8%, transparent),
+    0 18px 44px -20px color-mix(in oklab, var(--neon) 45%, transparent),
+    0 22px 40px -24px oklch(0 0 0 / 0.85);
+}
+
+.dock-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  min-width: 3.6rem;
+  padding: 0.44rem 0.6rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.24s ease,
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-btn:hover:not([data-active="true"]) {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--neon) 8%, transparent);
+}
+
+.dock-btn:active {
+  transform: scale(0.95);
+}
+
+.dock-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.dock-btn[data-active="true"] {
+  color: var(--primary);
+  border-color: color-mix(in oklab, var(--neon) 46%, transparent);
+  background: color-mix(in oklab, var(--neon) 13%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--neon) 26%, transparent),
+    0 0 18px -8px color-mix(in oklab, var(--neon) 70%, transparent);
+}
+
+/* Subrayado luminoso que aparece al seleccionar una opción */
+.dock-btn[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.22rem;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--neon) 80%, transparent);
+  transform: translateX(-50%);
+  animation: dock-underline 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dock-underline {
+  from { transform: translateX(-50%) scaleX(0); opacity: 0; }
+  to { transform: translateX(-50%) scaleX(1); opacity: 1; }
+}
+
+.dock-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.dock-btn[data-active="true"] .dock-btn-icon {
+  animation: dock-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dock-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.dock-btn-label {
+  font-family: var(--font-hacker);
+  font-size: 0.56rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 1.9rem;
+  margin: 0 0.1rem;
+  background: color-mix(in oklab, var(--border) 90%, transparent);
+}
+
+/* Ecualizador animado que sustituye al icono mientras suena la música */
+.dock-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 1rem;
+  height: 0.95rem;
+}
+
+.dock-eq span {
+  width: 2px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: dock-eq 0.9s ease-in-out infinite;
+}
+
+.dock-eq span:nth-child(2) { animation-delay: -0.35s; animation-duration: 0.72s; }
+.dock-eq span:nth-child(3) { animation-delay: -0.15s; animation-duration: 1.05s; }
+.dock-eq span:nth-child(4) { animation-delay: -0.5s; animation-duration: 0.82s; }
+
+@keyframes dock-eq {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+@media (max-width: 639px) {
+  .console-dock {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .dock-btn {
+    min-width: 3.1rem;
+    padding-inline: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-btn,
+  .dock-btn[data-active="true"] .dock-btn-icon,
+  .dock-btn[data-active="true"]::after,
+  .dock-eq span {
+    transition: none;
+    animation: none;
   }
 }
 

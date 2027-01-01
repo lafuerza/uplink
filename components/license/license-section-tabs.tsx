@@ -9,8 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { CheckCircle2, Crown, Database, Key, Loader2, Lock, type LucideIcon } from 'lucide-react'
-import { GenerateLicenseForm } from '@/components/license/generate-license-form'
+import { CheckCircle2, Crown, Database, Loader2, Lock, type LucideIcon } from 'lucide-react'
 
 const sectionLoader = () => (
   <div
@@ -42,7 +41,7 @@ const MasterPasswordHashForm = dynamic(
   { loading: sectionLoader }
 )
 
-type SectionId = 'generate' | 'vip' | 'validate' | 'existing' | 'master'
+type SectionId = 'vip' | 'validate' | 'existing' | 'master'
 
 interface Section {
   id: SectionId
@@ -53,13 +52,6 @@ interface Section {
 }
 
 const SECTIONS: readonly Section[] = [
-  {
-    id: 'generate',
-    label: 'Generar licencia existente',
-    hint: 'Clave estándar',
-    icon: Key,
-    vip: false,
-  },
   {
     id: 'vip',
     label: 'Generar licencia VIP',
@@ -91,7 +83,6 @@ const SECTIONS: readonly Section[] = [
 ]
 
 const SECTION_PANELS: Record<SectionId, () => ReactNode> = {
-  generate: () => <GenerateLicenseForm />,
   vip: () => <GenerateVipLicenseForm />,
   validate: () => <ValidateLicenseForm />,
   existing: () => <ValidateExistingLicenseForm />,
@@ -99,14 +90,13 @@ const SECTION_PANELS: Record<SectionId, () => ReactNode> = {
 }
 
 const SECTION_PREFETCH: Partial<Record<SectionId, () => void>> = {
-  vip: () => void import('@/components/license/generate-vip-license-form'),
   validate: () => void import('@/components/license/validate-license-form'),
   existing: () => void import('@/components/license/validate-existing-license-form'),
   master: () => void import('@/components/license/master-password-form'),
 }
 
 const SECTION_IDS: readonly string[] = SECTIONS.map((section) => section.id)
-const DEFAULT_SECTION_ID: SectionId = 'generate'
+const DEFAULT_SECTION_ID: SectionId = 'vip'
 const STORAGE_KEY = 'uplink.license.section'
 const SECTION_COOKIE_NAME = 'uplink_section'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'

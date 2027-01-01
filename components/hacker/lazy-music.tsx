@@ -22,7 +22,7 @@ export function LazyMusic() {
     }
 
     if (typeof window.requestIdleCallback === "function") {
-      const idleId = window.requestIdleCallback(show, { timeout: 2500 })
+      const idleId = window.requestIdleCallback(show, { timeout: 900 })
       return () => {
         cancelled = true
         window.cancelIdleCallback(idleId)
