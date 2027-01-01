@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import {
   useCallback,
   useEffect,
@@ -8,22 +9,47 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { CheckCircle2, Crown, Database, Key, Lock, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, Crown, Database, Key, Loader2, Lock, type LucideIcon } from 'lucide-react'
 import { GenerateLicenseForm } from '@/components/license/generate-license-form'
-import { GenerateVipLicenseForm } from '@/components/license/generate-vip-license-form'
-import { MasterPasswordHashForm } from '@/components/license/master-password-form'
-import { ValidateExistingLicenseForm } from '@/components/license/validate-existing-license-form'
-import { ValidateLicenseForm } from '@/components/license/validate-license-form'
+
+const sectionLoader = () => (
+  <div
+    role="status"
+    className="flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 px-4 py-6 text-sm text-muted-foreground"
+  >
+    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+    Cargando sección...
+  </div>
+)
+
+const GenerateVipLicenseForm = dynamic(
+  () => import('@/components/license/generate-vip-license-form').then((module) => module.GenerateVipLicenseForm),
+  { loading: sectionLoader }
+)
+const ValidateLicenseForm = dynamic(
+  () => import('@/components/license/validate-license-form').then((module) => module.ValidateLicenseForm),
+  { loading: sectionLoader }
+)
+const ValidateExistingLicenseForm = dynamic(
+  () =>
+    import('@/components/license/validate-existing-license-form').then(
+      (module) => module.ValidateExistingLicenseForm
+    ),
+  { loading: sectionLoader }
+)
+const MasterPasswordHashForm = dynamic(
+  () => import('@/components/license/master-password-form').then((module) => module.MasterPasswordHashForm),
+  { loading: sectionLoader }
+)
 
 type SectionId = 'generate' | 'vip' | 'validate' | 'existing' | 'master'
 
-type Section = {
+interface Section {
   id: SectionId
   label: string
   hint: string
   icon: LucideIcon
   vip: boolean
-  panel: ReactNode
 }
 
 const SECTIONS: readonly Section[] = [
@@ -33,7 +59,6 @@ const SECTIONS: readonly Section[] = [
     hint: 'Clave estándar',
     icon: Key,
     vip: false,
-    panel: <GenerateLicenseForm />,
   },
   {
     id: 'vip',
@@ -41,7 +66,6 @@ const SECTIONS: readonly Section[] = [
     hint: 'Acceso total',
     icon: Crown,
     vip: true,
-    panel: <GenerateVipLicenseForm />,
   },
   {
     id: 'validate',
@@ -49,7 +73,6 @@ const SECTIONS: readonly Section[] = [
     hint: 'Verificar clave',
     icon: CheckCircle2,
     vip: false,
-    panel: <ValidateLicenseForm />,
   },
   {
     id: 'existing',
@@ -57,7 +80,6 @@ const SECTIONS: readonly Section[] = [
     hint: 'Datos lic_info',
     icon: Database,
     vip: false,
-    panel: <ValidateExistingLicenseForm />,
   },
   {
     id: 'master',
@@ -65,13 +87,28 @@ const SECTIONS: readonly Section[] = [
     hint: 'Hash bcrypt',
     icon: Lock,
     vip: false,
-    panel: <MasterPasswordHashForm />,
   },
 ]
+
+const SECTION_PANELS: Record<SectionId, () => ReactNode> = {
+  generate: () => <GenerateLicenseForm />,
+  vip: () => <GenerateVipLicenseForm />,
+  validate: () => <ValidateLicenseForm />,
+  existing: () => <ValidateExistingLicenseForm />,
+  master: () => <MasterPasswordHashForm />,
+}
+
+const SECTION_PREFETCH: Partial<Record<SectionId, () => void>> = {
+  vip: () => void import('@/components/license/generate-vip-license-form'),
+  validate: () => void import('@/components/license/validate-license-form'),
+  existing: () => void import('@/components/license/validate-existing-license-form'),
+  master: () => void import('@/components/license/master-password-form'),
+}
 
 const SECTION_IDS: readonly string[] = SECTIONS.map((section) => section.id)
 const DEFAULT_SECTION_ID: SectionId = 'generate'
 const STORAGE_KEY = 'uplink.license.section'
+const SECTION_COOKIE_NAME = 'uplink_section'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const TAB_ID_PREFIX = 'license-tab'
 const PANEL_ID_PREFIX = 'license-panel'
@@ -94,51 +131,43 @@ function readStoredSection(): SectionId | null {
   }
 }
 
-export function LicenseSectionTabs() {
-  const [activeId, setActiveId] = useState<SectionId>(DEFAULT_SECTION_ID)
-  const navRef = useRef<HTMLDivElement>(null)
+interface LicenseSectionTabsProps {
+  initialSection?: string
+}
+
+export function LicenseSectionTabs({ initialSection }: LicenseSectionTabsProps) {
+  const resolvedInitial: SectionId =
+    initialSection && isSectionId(initialSection) ? initialSection : DEFAULT_SECTION_ID
+  const [activeId, setActiveId] = useState<SectionId>(resolvedInitial)
+  const [mountedIds, setMountedIds] = useState<SectionId[]>([resolvedInitial])
+  const [hasOverflow, setHasOverflow] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Partial<Record<SectionId, HTMLButtonElement | null>>>({})
-
-  const updateEdgeFade = useCallback(() => {
-    const nav = navRef.current
-    const list = listRef.current
-    if (!nav || !list) return
-
-    if (list.scrollWidth <= list.clientWidth + 1) {
-      nav.dataset.overflow = 'false'
-      nav.dataset.fade = ''
-      return
-    }
-
-    const atStart = list.scrollLeft <= 2
-    const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2
-    nav.dataset.overflow = 'true'
-    nav.dataset.fade = atStart && atEnd ? '' : atStart ? 'end' : atEnd ? 'start' : 'both'
-  }, [])
 
   const scrollTabIntoView = useCallback(
     (id: SectionId, options: { onlyIfHidden: boolean; smooth: boolean }) => {
       const list = listRef.current
       const tab = tabRefs.current[id]
-      if (!list || !tab || list.scrollWidth <= list.clientWidth + 1) return
+      if (!list || !tab) return
 
+      const maxScroll = list.scrollHeight - list.clientHeight
+      if (maxScroll <= 1) return
+
+      const top = tab.offsetTop
+      const bottom = top + tab.offsetHeight
       if (options.onlyIfHidden) {
-        const viewStart = list.scrollLeft
-        const viewEnd = viewStart + list.clientWidth
-        const isVisible = tab.offsetLeft >= viewStart - 4 && tab.offsetLeft + tab.offsetWidth <= viewEnd + 4
-        if (isVisible) return
+        const visibleTop = list.scrollTop
+        if (top >= visibleTop - 4 && bottom <= visibleTop + list.clientHeight + 4) return
       }
 
-      const maxScroll = list.scrollWidth - list.clientWidth
-      const centered = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2
+      const centered = top - (list.clientHeight - tab.offsetHeight) / 2
       const target = Math.min(Math.max(centered, 0), maxScroll)
-      if (Math.abs(list.scrollLeft - target) < 2) return
+      if (Math.abs(list.scrollTop - target) < 2) return
 
       const smooth = options.smooth && !window.matchMedia(REDUCED_MOTION_QUERY).matches
-      list.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' })
+      list.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' })
     },
-    [],
+    []
   )
 
   const syncLayout = useCallback(() => {
@@ -151,18 +180,17 @@ export function LicenseSectionTabs() {
     list.style.setProperty('--tab-w', `${tab.offsetWidth}px`)
     list.style.setProperty('--tab-h', `${tab.offsetHeight}px`)
     list.dataset.ready = 'true'
-    updateEdgeFade()
-    // Al cambiar entre móvil (carril con scroll) y escritorio, la pestaña activa
-    // puede quedar fuera de vista: se recoloca sin animación.
+    setHasOverflow(list.scrollHeight > list.clientHeight + 1)
+    // Al cambiar entre móvil y escritorio la pestaña activa puede quedar fuera de vista.
     scrollTabIntoView(activeId, { onlyIfHidden: true, smooth: false })
-  }, [activeId, scrollTabIntoView, updateEdgeFade])
+  }, [activeId, scrollTabIntoView])
 
   // Restaura la última sección después de hidratar: el HTML del servidor y el
   // primer render del cliente siempre coinciden, así que no hay desajustes SSR.
   useEffect(() => {
     const fromUrl = readHashSection()
     const restored = fromUrl ?? readStoredSection()
-    if (restored && restored !== DEFAULT_SECTION_ID) setActiveId(restored)
+    if (restored && restored !== resolvedInitial) setActiveId(restored)
 
     const handleHashChange = () => {
       const fromHash = readHashSection()
@@ -171,15 +199,23 @@ export function LicenseSectionTabs() {
 
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
+    // Solo debe ejecutarse al montar: la sección inicial ya llegó desde el servidor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    setMountedIds((current) => (current.includes(activeId) ? current : [...current, activeId]))
+  }, [activeId])
 
   const activate = useCallback((id: SectionId) => {
     setActiveId(id)
     try {
       window.sessionStorage.setItem(STORAGE_KEY, id)
     } catch {
-      // sessionStorage puede estar bloqueado; el hash de la URL sigue recordando la sección.
+      // sessionStorage puede estar bloqueado; la cookie y el hash de la URL siguen recordando la sección.
     }
+    const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${SECTION_COOKIE_NAME}=${id}; path=/; max-age=31536000; SameSite=Lax${secure}`
     const url = new URL(window.location.href)
     if (url.hash !== `#${id}`) {
       url.hash = id
@@ -220,10 +256,15 @@ export function LicenseSectionTabs() {
     const lastIndex = SECTIONS.length - 1
     let nextIndex: number | null = null
 
-    if (event.key === 'ArrowRight') nextIndex = index === lastIndex ? 0 : index + 1
-    else if (event.key === 'ArrowLeft') nextIndex = index === 0 ? lastIndex : index - 1
-    else if (event.key === 'Home') nextIndex = 0
-    else if (event.key === 'End') nextIndex = lastIndex
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      nextIndex = index === lastIndex ? 0 : index + 1
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      nextIndex = index === 0 ? lastIndex : index - 1
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = lastIndex
+    }
 
     if (nextIndex !== null) {
       event.preventDefault()
@@ -242,14 +283,21 @@ export function LicenseSectionTabs() {
   const activeSection = SECTIONS.find((section) => section.id === activeId) ?? SECTIONS[0]
 
   return (
-    <div ref={navRef} className="license-nav">
+    <div className="license-nav">
+      <div className="license-nav-head">
+        <span className="license-nav-heading">Secciones</span>
+        <span className="license-nav-count">
+          {SECTIONS.length} opciones{hasOverflow ? ' · desliza para ver todas' : ''}
+        </span>
+      </div>
+
       <div
         ref={listRef}
         role="tablist"
         aria-label="Secciones de licencias"
-        aria-orientation="horizontal"
+        aria-orientation="vertical"
         className="license-nav-scroll"
-        onScroll={updateEdgeFade}
+        data-overflow={hasOverflow ? 'true' : 'false'}
       >
         <span
           className="license-nav-indicator"
@@ -280,6 +328,8 @@ export function LicenseSectionTabs() {
               data-section={section.id}
               className="license-nav-tab"
               onClick={() => activate(section.id)}
+              onPointerEnter={() => SECTION_PREFETCH[section.id]?.()}
+              onFocus={() => SECTION_PREFETCH[section.id]?.()}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
               <span className="license-nav-icon" aria-hidden="true">
@@ -292,6 +342,9 @@ export function LicenseSectionTabs() {
                   {section.vip ? <span className="license-nav-vip-badge">VIP</span> : null}
                 </span>
               </span>
+              <span className="license-nav-check" aria-hidden="true">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
             </button>
           )
         })}
@@ -299,6 +352,7 @@ export function LicenseSectionTabs() {
 
       {SECTIONS.map((section) => {
         const isActive = section.id === activeId
+        const isMounted = mountedIds.includes(section.id)
 
         return (
           <div
@@ -309,7 +363,7 @@ export function LicenseSectionTabs() {
             hidden={!isActive}
             className={isActive ? 'tab-enter mt-6' : 'mt-6'}
           >
-            {section.panel}
+            {isMounted ? SECTION_PANELS[section.id]() : null}
           </div>
         )
       })}

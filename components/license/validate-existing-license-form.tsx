@@ -27,6 +27,7 @@ import {
   type ParsedLicenseKey,
   type ValidationResult,
 } from "@/lib/license-types"
+import { postJson } from "@/lib/api-client"
 import { BREACH_LABELS, triggerBreach, triggerValidationBreach } from "@/lib/hacker-fx"
 
 interface ExistingLicenseValues {
@@ -146,21 +147,16 @@ export function ValidateExistingLicenseForm() {
     setIsValidating(true)
 
     try {
-      const response = await fetch("/api/license/validate-existing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      })
-      const result = (await response.json()) as ValidationResult
-      setValidationResult(result)
-      triggerValidationBreach(result)
-    } catch {
-      const failure: ValidationResult = {
-        isValid: false,
-        message: "No se pudo conectar con el servidor de licencias",
-      }
-      setValidationResult(failure)
-      triggerValidationBreach(failure)
+      const result = await postJson<ValidationResult>(
+        "/api/license/validate-existing",
+        parsed.data,
+        { fallbackError: "No se pudo validar la licencia" }
+      )
+      const validation: ValidationResult = result.ok
+        ? result.data
+        : { isValid: false, message: result.message }
+      setValidationResult(validation)
+      triggerValidationBreach(validation)
     } finally {
       setIsValidating(false)
     }
@@ -194,27 +190,19 @@ export function ValidateExistingLicenseForm() {
     setIsReissuing(true)
 
     try {
-      const response = await fetch("/api/license/reissue", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-license-admin-secret": adminSecret,
-        },
-        body: JSON.stringify(parsed.data),
+      const result = await postJson<GeneratedLicense>("/api/license/reissue", parsed.data, {
+        headers: { "x-license-admin-secret": adminSecret },
+        fallbackError: "No se pudo reemitir la licencia",
       })
-      const data = await response.json()
 
-      if (!response.ok) {
+      if (!result.ok) {
         setReissueResult(null)
-        setReissueError(data.error ?? "No se pudo reemitir la licencia")
+        setReissueError(result.message)
         return
       }
 
-      setReissueResult(data as GeneratedLicense)
+      setReissueResult(result.data)
       triggerBreach(BREACH_LABELS.reissued)
-    } catch {
-      setReissueResult(null)
-      setReissueError("No se pudo conectar con el servidor de licencias")
     } finally {
       setIsReissuing(false)
     }

@@ -50,22 +50,22 @@ pnpm install --offline --frozen-lockfile
 
 Si pnpm informa que falta un paquete en el almacén, reconecta ese equipo y ejecuta `pnpm fetch --frozen-lockfile` antes de volver al modo offline. No borres `pnpm-lock.yaml`: fija las versiones requeridas.
 
-## Configuración local
+## Contraseñas locales (con y sin Internet)
 
-Crea `.env.local` en la raíz del repositorio (no la subas a Git) con valores propios:
+Las contraseñas de acceso a UPLINK Licenses y de administrador viven en un archivo del propio proyecto, `config/uplink-credentials.json`, con el valor `root` para ambas:
 
-```dotenv
-UPLINK_ACCESS_PASSWORD=elige-una-clave-local
-LICENSE_ADMIN_SECRET=root
+```json
+{
+  "accessPassword": "root",
+  "adminPassword": "root"
+}
 ```
 
-`UPLINK_ACCESS_PASSWORD` habilita el acceso a la interfaz; `LICENSE_ADMIN_SECRET` se usa para autorizar el endpoint administrativo de generación de licencias. Si el proyecto tiene varias variables de acceso con nombre numerado (`UPLINK_ACCESS_PASSWORD`, `UPLINK_ACCESS_PASSWORD_2`, `UPLINK_ACCESS_PASSWORD_3`…), se utiliza la de número más alto por ser la más reciente; las demás se ignoran.
+Como el archivo forma parte del repositorio, la aplicación usa las mismas contraseñas en local (sin Internet) y en el despliegue (online), sin depender de variables de entorno. `lib/credentials.ts` las expone a `lib/access.ts` (acceso a la interfaz) y `lib/admin-secret.ts` (clave de administrador que piden «Generar licencia existente», «Generar licencia VIP» y «Validar existente»).
 
-### Contraseña de administrador para «Generar licencia VIP»
+Si un proyecto define además `UPLINK_ACCESS_PASSWORD` o `LICENSE_ADMIN_SECRET`, esas variables de entorno tienen prioridad sobre el archivo. Si hay varias variables de acceso numeradas (`UPLINK_ACCESS_PASSWORD_2`, `UPLINK_ACCESS_PASSWORD_3`…), se usa la de número más alto.
 
-En desarrollo y uso local sin conexión, la contraseña de administrador es `root`: se configura escribiendo `LICENSE_ADMIN_SECRET=root` en `.env.local` (archivo ignorado por Git, junto a `UPLINK_ACCESS_PASSWORD`). El código no contiene la contraseña fija: la ruta `app/api/license/generate-vip/route.ts` compara el header `x-license-admin-secret` con `LICENSE_ADMIN_SECRET` mediante `lib/admin-secret.ts`. Si el proyecto también tiene `.env.development.local`, Next.js le da prioridad sobre `.env.local`, así que ese archivo debe tener el mismo valor (`LICENSE_ADMIN_SECRET=root`) para que `pnpm dev` lo use. En un despliegue real (Vercel), configure un secreto largo y aleatorio en las variables de entorno del proyecto en lugar de `root`, y no reutilice credenciales de producción en local.
-
-No se proporcionan secretos de ejemplo en el código y no deben reutilizarse credenciales de producción. Si solo necesitas validar/generar hashes y el endpoint administrativo no forma parte de tu uso, el secreto administrativo puede omitirse.
+Para cambiar la contraseña basta con editar `config/uplink-credentials.json` y reiniciar la aplicación. `root` es una contraseña débil: si el despliegue va a ser público, use un valor largo y aleatorio en ese archivo (o en las variables de entorno del proyecto en Vercel).
 
 ## Ejecutar y comprobar
 
@@ -90,6 +90,10 @@ El botón de música (esquina inferior derecha) reproduce dos temas originales d
 - pulsar «Guardar audio en mi dispositivo» para descargar la pista activa (o el archivo local cargado).
 
 Las copias offline de las pistas incluidas están en `public/audio/` (`protocolo-oscuro.mp3` y `pulso-neon.mp3`), de modo que la app y las descargas funcionan sin conexión en PC, laptop, tablet y móvil. Son composiciones propias, sin música con derechos de autor. El nombre del archivo descargado es `uplink-protocolo-oscuro.mp3` o `uplink-pulso-neon.mp3` (el del archivo local si se cargó uno); el navegador lo guarda en su carpeta de descargas habitual. Si se cambia la composición en `lib/hacker-audio.ts`, las copias MP3 pueden regenerarse con `pnpm audio:generate` o `node scripts/generate-audio.mjs` (requiere `ffmpeg` con `libmp3lame`).
+
+## Manifiesto
+
+El mensaje «MÁS IMPORTANTE QUE QUIÉN SOY ES CÓMO Y PORQUÉ LO HAGO» ya no aparece automáticamente: se muestra en el foco ampliado del logotipo al tocar la marca UPLINK.
 
 ## Alcance sin conexión
 

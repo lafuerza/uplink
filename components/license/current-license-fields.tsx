@@ -5,6 +5,7 @@ import { AlertCircle, Calendar, CheckCircle2, RefreshCw, User } from "lucide-rea
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { LicenseField } from "@/components/license/license-field"
+import { postJson } from "@/lib/api-client"
 import {
   parseLicInfoSql,
   parseLicenseKey,
@@ -69,19 +70,14 @@ export function CurrentLicenseFields({
 
   const verifyParsed = async (parsed: ParsedLicenseKey, requestId: number) => {
     setVerification({ status: "checking" })
-    try {
-      const response = await fetch("/api/license/validate-existing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed),
-      })
-      const data = (await response.json()) as ValidationResult
-      if (requestIdRef.current !== requestId) return
-      setVerification({ status: "done", result: data })
-    } catch {
-      if (requestIdRef.current !== requestId) return
-      setVerification({ status: "error", message: "No se pudo comprobar la licencia pegada." })
-    }
+    const result = await postJson<ValidationResult>("/api/license/validate-existing", parsed, {
+      fallbackError: "No se pudo comprobar la licencia pegada.",
+    })
+    if (requestIdRef.current !== requestId) return
+    const data: ValidationResult = result.ok
+      ? result.data
+      : { isValid: false, message: result.message }
+    setVerification({ status: "done", result: data })
   }
 
   const handleSourceChange = (text: string) => {

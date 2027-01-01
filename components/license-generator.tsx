@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button"
 import { LicenseFormatCard } from "@/components/license/license-format-card"
 import { LicenseSectionTabs } from "@/components/license/license-section-tabs"
 
-export default function LicenseGenerator() {
+interface LicenseGeneratorProps {
+  initialSection?: string
+}
+
+export default function LicenseGenerator({ initialSection }: LicenseGeneratorProps) {
   return (
     <div className="min-h-screen bg-console">
       <header className="sticky top-0 z-10 border-b border-border/70 surface-glass header-scan">
@@ -39,7 +43,7 @@ export default function LicenseGenerator() {
       </header>
 
       <main className="animate-fade-up mx-auto max-w-5xl space-y-6 px-4 py-6 md:px-8 md:py-8">
-        <LicenseSectionTabs />
+        <LicenseSectionTabs initialSection={initialSection} />
 
         <LicenseFormatCard />
       </main>

@@ -21,18 +21,9 @@ export function scrambleManifesto(progress: number) {
 }
 
 export const MANIFESTO_OPEN_EVENT = "uplink:manifesto-open"
-export const MANIFESTO_SPOTLIGHT_EVENT = "uplink:manifesto-spotlight"
 
-/** Abre el foco ampliado del logo con el manifiesto del operador. */
+/** Abre el foco ampliado del logo con el manifiesto del operador. Solo se dispara al tocar el logotipo. */
 export function openManifestoSpotlight() {
   if (typeof window === "undefined") return
   window.dispatchEvent(new Event(MANIFESTO_OPEN_EVENT))
-}
-
-/** Avisa a la transmisión periódica para que no se solape con el foco ampliado. */
-export function announceSpotlight(open: boolean) {
-  if (typeof window === "undefined") return
-  window.dispatchEvent(
-    new CustomEvent<{ open: boolean }>(MANIFESTO_SPOTLIGHT_EVENT, { detail: { open } })
-  )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { prefersReducedData } from "@/lib/network"
 
 const SESSION_KEY = "uplink.boot.seen"
 
@@ -11,10 +12,10 @@ const BOOT_STEPS = [
   { tag: "OK", text: "montando consola de licencias v3.0" },
 ]
 
-const LINE_MS = 115
-const BOOT_MS = BOOT_STEPS.length * LINE_MS + 260
-const GRANT_MS = 780
-const LEAVE_MS = 420
+const LINE_MS = 70
+const BOOT_MS = BOOT_STEPS.length * LINE_MS + 160
+const GRANT_MS = 360
+const LEAVE_MS = 240
 
 type Phase = "boot" | "granted" | "leaving"
 
@@ -40,7 +41,7 @@ export function BootSequence() {
   }, [clearTimers])
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || prefersReducedData()) return
     try {
       if (window.sessionStorage.getItem(SESSION_KEY)) return
       window.sessionStorage.setItem(SESSION_KEY, "1")

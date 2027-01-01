@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { HackerFx } from "@/components/license/hacker-fx"
 import { LicenseValidationResult } from "@/components/license/license-validation-result"
+import { postJson } from "@/lib/api-client"
 import { triggerValidationBreach } from "@/lib/hacker-fx"
 import type { ValidationResult } from "@/lib/license-types"
 
@@ -30,21 +31,16 @@ export function ValidateLicenseForm() {
     setIsValidating(true)
 
     try {
-      const response = await fetch("/api/license/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ licenseKey: trimmedKey }),
-      })
-      const result = (await response.json()) as ValidationResult
-      setValidationResult(result)
-      triggerValidationBreach(result)
-    } catch {
-      const failure: ValidationResult = {
-        isValid: false,
-        message: "No se pudo conectar con el servidor de licencias",
-      }
-      setValidationResult(failure)
-      triggerValidationBreach(failure)
+      const result = await postJson<ValidationResult>(
+        "/api/license/validate",
+        { licenseKey: trimmedKey },
+        { fallbackError: "No se pudo validar la licencia" }
+      )
+      const validation: ValidationResult = result.ok
+        ? result.data
+        : { isValid: false, message: result.message }
+      setValidationResult(validation)
+      triggerValidationBreach(validation)
     } finally {
       setIsValidating(false)
     }

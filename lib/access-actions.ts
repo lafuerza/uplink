@@ -14,7 +14,8 @@ export type LoginState = {
 }
 
 const INCORRECT_PASSWORD_MESSAGE = "Contraseña incorrecta."
-const NOT_CONFIGURED_MESSAGE = "El acceso no está configurado. Falta UPLINK_ACCESS_PASSWORD en el proyecto."
+const NOT_CONFIGURED_MESSAGE =
+  "El acceso no está configurado. Falta la contraseña en config/uplink-credentials.json."
 const MAX_PASSWORD_LENGTH = 256
 
 export async function loginAction(_previousState: LoginState, formData: FormData): Promise<LoginState> {

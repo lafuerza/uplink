@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { prefersReducedData } from "@/lib/network"
 
 interface Node {
   x: number
@@ -55,13 +56,17 @@ export function EliteBackdrop() {
     let hexRows: string[] = []
     let frame = 0
     let last = 0
+    let lastDraw = 0
     let spawnTimer = 0
     let logTimer = 0
     let angle = 0
     let clock = 0
 
+    const FRAME_INTERVAL_MS = 1000 / 30
+    const shouldFreeze = () => motion.matches || prefersReducedData()
+
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
       width = window.innerWidth
       height = window.innerHeight
       canvas.width = width * ratio
@@ -131,8 +136,6 @@ export function EliteBackdrop() {
       ctx.setLineDash([])
       ctx.lineWidth = 1.5
       ctx.strokeStyle = `rgba(${hot},${0.16 + pulse * 0.12})`
-      ctx.shadowColor = `rgba(${hot},0.35)`
-      ctx.shadowBlur = 4
       ctx.beginPath()
       ctx.arc(0, 0, base * 0.67, 0, Math.PI / 5)
       ctx.stroke()
@@ -220,13 +223,15 @@ export function EliteBackdrop() {
           ctx.stroke()
         }
 
-        ctx.shadowColor = `rgba(${color},0.8)`
-        ctx.shadowBlur = 5
+        ctx.fillStyle = `rgba(${color},0.16)`
+        ctx.beginPath()
+        ctx.arc(x, y, 3.6, 0, Math.PI * 2)
+        ctx.fill()
+
         ctx.fillStyle = `rgba(${color},0.8)`
         ctx.beginPath()
         ctx.arc(x, y, 1.5, 0, Math.PI * 2)
         ctx.fill()
-        ctx.shadowBlur = 0
 
         if (packet.t >= 1) b.flash = Math.min(1, b.flash + 0.7)
       }
@@ -300,12 +305,10 @@ export function EliteBackdrop() {
 
     const loop = (time: number) => {
       frame = requestAnimationFrame(loop)
-      if (document.hidden) {
-        last = time
-        return
-      }
-      const step = Math.min(3, (time - last) / 16.7 || 1)
-      const delta = time - (last || time)
+      if (time - lastDraw < FRAME_INTERVAL_MS) return
+      const delta = Math.min(120, time - lastDraw || 16)
+      const step = Math.min(3, delta / 16.7)
+      lastDraw = time
       last = time
       clock = time
       angle += 0.0013 * step
@@ -323,31 +326,47 @@ export function EliteBackdrop() {
       render(step, time)
     }
 
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+    }
+
     const applyMotion = () => {
-      cancelAnimationFrame(frame)
-      if (motion.matches) {
-        frame = 0
+      stop()
+      if (shouldFreeze()) {
         clock = 0
         render(1, 0)
       } else {
         last = performance.now()
+        lastDraw = last
         frame = requestAnimationFrame(loop)
       }
     }
 
     const onVisibility = () => {
-      last = performance.now()
+      if (document.hidden) stop()
+      else applyMotion()
+    }
+
+    let resizeTimer = 0
+    const onResize = () => {
+      window.clearTimeout(resizeTimer)
+      resizeTimer = window.setTimeout(() => {
+        resize()
+        if (!frame) render(1, clock)
+      }, 120)
     }
 
     resize()
     applyMotion()
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", onResize)
     document.addEventListener("visibilitychange", onVisibility)
     motion.addEventListener("change", applyMotion)
 
     return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("resize", resize)
+      stop()
+      window.clearTimeout(resizeTimer)
+      window.removeEventListener("resize", onResize)
       document.removeEventListener("visibilitychange", onVisibility)
       motion.removeEventListener("change", applyMotion)
     }

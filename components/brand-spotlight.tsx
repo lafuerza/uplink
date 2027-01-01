@@ -14,7 +14,6 @@ import {
   MANIFESTO_MESSAGE,
   MANIFESTO_OPEN_EVENT,
   MANIFESTO_PARTS,
-  announceSpotlight,
   scrambleManifesto,
 } from "@/lib/manifesto"
 
@@ -36,10 +35,6 @@ export function BrandSpotlight() {
     window.addEventListener(MANIFESTO_OPEN_EVENT, onOpen)
     return () => window.removeEventListener(MANIFESTO_OPEN_EVENT, onOpen)
   }, [])
-
-  useEffect(() => {
-    announceSpotlight(open)
-  }, [open])
 
   useEffect(() => {
     if (!open) return
