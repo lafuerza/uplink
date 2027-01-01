@@ -33,6 +33,8 @@ export function BrandMark({ className }: BrandMarkProps) {
         sizes="96px"
         className="brand-mark-photo object-cover object-center"
       />
+      <span className="brand-sheen" aria-hidden="true" />
+      <span className="brand-scanline" aria-hidden="true" />
     </button>
   )
 }

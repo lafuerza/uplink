@@ -7,6 +7,7 @@ import { WantedDossier } from "@/components/hacker/wanted-dossier"
 import { Button } from "@/components/ui/button"
 import { LicenseFormatCard } from "@/components/license/license-format-card"
 import { LicenseSectionTabs } from "@/components/license/license-section-tabs"
+import { OriginLine } from "@/components/intel/origin-line"
 
 interface LicenseGeneratorProps {
   initialSection?: string
@@ -28,9 +29,10 @@ export default function LicenseGenerator({ initialSection }: LicenseGeneratorPro
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-                    <span className="glitch cursor-blink" data-text="UPLINK_LICENSES">
+                    <span className="glitch cursor-blink" data-text="UPLINK_LICENSES" aria-hidden="true">
                       UPLINK_LICENSES
                     </span>
+                    <span className="sr-only">UPLINK_LICENSES</span>
                   </h1>
                   <span className="wanted-chip">
                     <ShieldAlert className="size-3.5" aria-hidden="true" />
@@ -40,10 +42,9 @@ export default function LicenseGenerator({ initialSection }: LicenseGeneratorPro
                 <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
                   <span className="text-primary">root@uplink</span>:~$ genera y valida licencias UPLINK POS
                 </p>
-                <p className="mt-0.5 hidden items-center gap-2 text-[0.68rem] uppercase tracking-[0.18em] text-muted-foreground sm:flex">
-                  <span className="status-dot" aria-hidden="true" />
-                  shell v3.0 · canal cifrado · rastreo activo
-                </p>
+                <div className="mt-1">
+                  <OriginLine />
+                </div>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
