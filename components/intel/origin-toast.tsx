@@ -7,12 +7,14 @@ import { useClientIntel } from "@/components/intel/client-intel-provider"
 const SEEN_KEY = "uplink.origin.seen"
 const REVEAL_DELAY_MS = 2250
 const AUTO_COLLAPSE_MS = 6000
-const MOBILE_QUERY = "(min-width: 640px)"
+// Solo se despliega solo cuando hay margen lateral suficiente para no tapar la tarjeta.
+const AUTO_OPEN_QUERY = "(min-width: 1024px)"
 
 /**
  * Aviso sutil de origen: se despliega una sola vez por sesión con el país y la IP
- * detectados y queda como una ficha mínima que se puede abrir o cerrar. En móvil
- * solo pulsa la ficha para no tapar el formulario; el detalle se abre al tocarla.
+ * detectados y queda como una ficha mínima que se puede abrir o cerrar. En móvil,
+ * tablet y ventanas estrechas solo pulsa la ficha para no tapar el formulario; el
+ * detalle se abre al tocarla.
  */
 export function OriginToast() {
   const intel = useClientIntel()
@@ -41,7 +43,7 @@ export function OriginToast() {
       } catch {
         // Sin almacenamiento el aviso se muestra igualmente una vez por carga.
       }
-      if (window.matchMedia(MOBILE_QUERY).matches) {
+      if (window.matchMedia(AUTO_OPEN_QUERY).matches) {
         setOpen(true)
       } else {
         setPulse(true)

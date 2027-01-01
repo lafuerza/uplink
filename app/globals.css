@@ -2707,8 +2707,11 @@ code {
 
 @media (max-width: 639px) {
   .wanted-tape {
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.3rem 0.5rem;
+    padding: 0.42rem 0.6rem;
+    letter-spacing: 0.11em;
   }
 
   .wanted-tape-rule {
