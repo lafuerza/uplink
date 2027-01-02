@@ -275,23 +275,20 @@ export async function buildLicensePdf(
   doc.rect(MARGIN, cardY, CONTENT_WIDTH, cardH, "FD")
   drawCornerBrackets(MARGIN, cardY, CONTENT_WIDTH, cardH, 3.2, NEON, 0.55)
 
-  // Etiqueta tipo chip: marco neón, filo sólido y texto neón para que cada enunciado destaque.
+  // Etiqueta tipo chip: fondo verde oscuro, filo y texto en neón para que cada enunciado destaque.
   const drawRowLabel = (text: string, x: number, y: number) => {
-    const size = 7
-    const spacing = 0.7
+    const size = 6.9
+    const spacing = 0.65
     doc.setFont(mono, "bold")
     doc.setFontSize(size)
     const textWidth = doc.getTextWidth(text) + spacing * (text.length - 1)
-    const chipH = 5.2
-    const chipY = y - 3.9
-    const chipX = x - 2.3
-    const chipW = textWidth + 3.4
+    const chipH = 4.9
+    const chipY = y - 3.6
+    const chipX = x - 2.1
     doc.setFillColor(...CHIP)
-    doc.setDrawColor(...NEON)
-    doc.setLineWidth(0.4)
-    doc.rect(chipX, chipY, chipW, chipH, "FD")
+    doc.rect(chipX, chipY, textWidth + 3, chipH, "F")
     doc.setFillColor(...NEON)
-    doc.rect(chipX, chipY, 0.9, chipH, "F")
+    doc.rect(chipX, chipY, 0.8, chipH, "F")
     doc.setTextColor(...NEON)
     doc.text(text, x, y, { charSpace: spacing })
   }
