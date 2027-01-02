@@ -20,6 +20,7 @@ const GRID: Rgb = [13, 24, 18]
 const EDGE: Rgb = [32, 60, 44]
 const GLOW: Rgb = [24, 78, 49]
 const REDACT: Rgb = [40, 78, 57]
+const CHIP: Rgb = [21, 46, 33]
 
 const FONT_FAMILY = "JetBrainsMono"
 const FALLBACK_FAMILY = "courier"
@@ -274,9 +275,22 @@ export async function buildLicensePdf(
   doc.rect(MARGIN, cardY, CONTENT_WIDTH, cardH, "FD")
   drawCornerBrackets(MARGIN, cardY, CONTENT_WIDTH, cardH, 3.2, NEON, 0.55)
 
+  // Etiqueta tipo chip: fondo verde oscuro, filo y texto en neón para que cada enunciado destaque.
   const drawRowLabel = (text: string, x: number, y: number) => {
-    setType("bold", 5.8, MUTED)
-    doc.text(text, x, y, { charSpace: 0.7 })
+    const size = 6.9
+    const spacing = 0.65
+    doc.setFont(mono, "bold")
+    doc.setFontSize(size)
+    const textWidth = doc.getTextWidth(text) + spacing * (text.length - 1)
+    const chipH = 4.9
+    const chipY = y - 3.6
+    const chipX = x - 2.1
+    doc.setFillColor(...CHIP)
+    doc.rect(chipX, chipY, textWidth + 3, chipH, "F")
+    doc.setFillColor(...NEON)
+    doc.rect(chipX, chipY, 0.8, chipH, "F")
+    doc.setTextColor(...NEON)
+    doc.text(text, x, y, { charSpace: spacing })
   }
   const drawDivider = (y: number) => {
     doc.setDrawColor(...EDGE)
