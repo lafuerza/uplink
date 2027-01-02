@@ -206,6 +206,29 @@ export function ControlDeck() {
       }
 
       stopAudioElement()
+      const track = SYNTH_TRACKS.find((item) => item.id === current)
+      if (!track) return false
+
+      const playFile = async (file: string) => {
+        engineRef.current?.stop()
+        let audio = audioRef.current
+        if (!audio || audio.dataset.track !== `file:${file}`) {
+          audio?.pause()
+          audio = new Audio(file)
+          audio.loop = true
+          audio.volume = volumeRef.current
+          audio.dataset.track = `file:${file}`
+          audioRef.current = audio
+        }
+        await audio.play()
+      }
+
+      // Pistas servidas desde su propio MP3 (la banda sonora incluida en public/audio).
+      if (track.fileOnly) {
+        await playFile(track.file)
+        return true
+      }
+
       let engine = engineRef.current
       if (!engine) {
         engine = createHackerMusicEngine(volumeRef.current)
@@ -216,18 +239,7 @@ export function ControlDeck() {
         return true
       } catch {
         // Sin Web Audio: se usa la copia offline incluida en public/audio.
-        const track = SYNTH_TRACKS.find((item) => item.id === current)
-        if (!track) return false
-        let audio = audioRef.current
-        if (!audio || audio.dataset.track !== `file:${track.file}`) {
-          audio?.pause()
-          audio = new Audio(track.file)
-          audio.loop = true
-          audio.volume = volumeRef.current
-          audio.dataset.track = `file:${track.file}`
-          audioRef.current = audio
-        }
-        await audio.play()
+        await playFile(track.file)
         return true
       }
     } catch {

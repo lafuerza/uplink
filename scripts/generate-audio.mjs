@@ -10,17 +10,6 @@ const TAIL_SECONDS = 2.2
 
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12)
 
-const VALLEY_PROGRESSION = [
-  { bass: 45, chord: [57, 60, 64] },
-  { bass: 45, chord: [57, 60, 64] },
-  { bass: 41, chord: [53, 57, 60] },
-  { bass: 41, chord: [53, 57, 60] },
-  { bass: 36, chord: [48, 52, 55] },
-  { bass: 36, chord: [48, 52, 55] },
-  { bass: 43, chord: [55, 59, 62] },
-  { bass: 43, chord: [55, 59, 62] },
-]
-
 const DARK_PROGRESSION = [
   { bass: 38, chord: [50, 53, 57] },
   { bass: 38, chord: [50, 53, 57] },
@@ -76,21 +65,9 @@ const NODE_PROGRESSION = [
   { bass: 36, chord: [48, 52, 55] },
 ]
 
+// the-blue-valley.mp3 es la banda sonora aportada por el usuario y no se genera aquí:
+// así este script nunca la sobrescribe.
 const TRACKS = [
-  {
-    id: "the-blue-valley",
-    title: "Uplink • The Blue Valley",
-    bpm: 96,
-    bars: VALLEY_PROGRESSION,
-    arpPattern: [0, 2, 1, 3, 2, 1, 3, 2, 0, 2, 1, 3, 2, 3, 1, 2],
-    kick: [0, 8, 11],
-    snare: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    openHat: [2, 6, 10, 14],
-    bassSteps: [0, 3, 6, 8, 11, 14],
-    padCutoff: 1100,
-    arpCutoff: 3000,
-  },
   {
     id: "protocolo-oscuro",
     title: "Protocolo Oscuro",

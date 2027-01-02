@@ -10,20 +10,22 @@ export interface SynthTrack {
   id: SynthTrackId
   title: string
   description: string
-  bpm: number
+  bpm?: number
   /** Copia renderizada de la misma composición incluida en public/audio para uso offline y descarga. */
   file: string
   fileName: string
+  /** Se reproduce directamente desde `file` en lugar de sintetizarse en vivo con Web Audio. */
+  fileOnly?: boolean
 }
 
 export const SYNTH_TRACKS: readonly SynthTrack[] = [
   {
     id: "the-blue-valley",
-    title: "Uplink • The Blue Valley",
-    description: "Original cinematográfico · 96 BPM",
-    bpm: 96,
+    title: "Uplink • The Blue Valley • Original Soundtrack",
+    description: "Banda sonora original · Música de fondo",
     file: "/audio/the-blue-valley.mp3",
-    fileName: "uplink-the-blue-valley.mp3",
+    fileName: "uplink-the-blue-valley-original-soundtrack.mp3",
+    fileOnly: true,
   },
   {
     id: "protocolo-oscuro",
@@ -95,18 +97,6 @@ const midiToHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12)
 const clampVolume = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0.7))
 const gainForVolume = (value: number) => 0.9 * Math.pow(clampVolume(value), 1.4)
 
-// La menor luminosa: Am · Am · F · F · C · C · G · G
-const VALLEY_PROGRESSION: ChordBar[] = [
-  { bass: 45, chord: [57, 60, 64] },
-  { bass: 45, chord: [57, 60, 64] },
-  { bass: 41, chord: [53, 57, 60] },
-  { bass: 41, chord: [53, 57, 60] },
-  { bass: 36, chord: [48, 52, 55] },
-  { bass: 36, chord: [48, 52, 55] },
-  { bass: 43, chord: [55, 59, 62] },
-  { bass: 43, chord: [55, 59, 62] },
-]
-
 // Re menor: Dm · Dm · Bb · Bb · Gm · Gm · A · A
 const DARK_PROGRESSION: ChordBar[] = [
   { bass: 38, chord: [50, 53, 57] },
@@ -167,19 +157,9 @@ const NODE_PROGRESSION: ChordBar[] = [
   { bass: 36, chord: [48, 52, 55] },
 ]
 
-const SCORES: Record<SynthTrackId, TrackScore> = {
-  "the-blue-valley": {
-    bpm: 96,
-    bars: VALLEY_PROGRESSION,
-    arpPattern: [0, 2, 1, 3, 2, 1, 3, 2, 0, 2, 1, 3, 2, 3, 1, 2],
-    kick: [0, 8, 11],
-    snare: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    openHat: [2, 6, 10, 14],
-    bassSteps: [0, 3, 6, 8, 11, 14],
-    padCutoff: 1100,
-    arpCutoff: 3000,
-  },
+type SynthScoreId = Exclude<SynthTrackId, "the-blue-valley">
+
+const SCORES: Record<SynthScoreId, TrackScore> = {
   "protocolo-oscuro": {
     bpm: 100,
     bars: DARK_PROGRESSION,
@@ -610,6 +590,7 @@ export function createHackerMusicEngine(initialVolume = 0.7): HackerMusicEngine 
       throw new Error("Web Audio no está disponible en este navegador")
     }
 
+    if (trackId === "the-blue-valley") throw new Error("Esta pista se reproduce desde su archivo de audio")
     const score = SCORES[trackId]
     const ctx = new AudioContext()
     try {

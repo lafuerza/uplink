@@ -13,6 +13,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { CopyButton } from "@/components/license/copy-button"
+import { DownloadLicensePdfButton } from "@/components/license/download-license-pdf-button"
 import { HackerFx } from "@/components/license/hacker-fx"
 import { ScrambleText } from "@/components/hacker/scramble-text"
 import type { BitsellUpdateCode, GeneratedLicense } from "@/lib/license-types"
@@ -128,12 +129,15 @@ export function GeneratedLicenseResult({
             )}
             {title}
           </CardTitle>
-          {isVip && (
-            <span className="vip-badge">
-              <Crown className="h-3.5 w-3.5" aria-hidden="true" />
-              {isInfinite ? "VIP · Tiempo infinito" : "VIP"}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {isVip && (
+              <span className="vip-badge">
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                {isInfinite ? "VIP · Tiempo infinito" : "VIP"}
+              </span>
+            )}
+            <DownloadLicensePdfButton license={license} />
+          </div>
         </div>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
