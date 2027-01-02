@@ -1,16 +1,32 @@
-export type SynthTrackId = "protocolo-oscuro" | "pulso-neon"
+export type SynthTrackId =
+  | "the-blue-valley"
+  | "protocolo-oscuro"
+  | "pulso-neon"
+  | "ciberespacio-1995"
+  | "lluvia-digital"
+  | "nodo-cero"
 
 export interface SynthTrack {
   id: SynthTrackId
   title: string
   description: string
-  bpm: number
+  bpm?: number
   /** Copia renderizada de la misma composición incluida en public/audio para uso offline y descarga. */
   file: string
   fileName: string
+  /** Se reproduce directamente desde `file` en lugar de sintetizarse en vivo con Web Audio. */
+  fileOnly?: boolean
 }
 
 export const SYNTH_TRACKS: readonly SynthTrack[] = [
+  {
+    id: "the-blue-valley",
+    title: "Uplink • The Blue Valley • Original Soundtrack",
+    description: "Banda sonora original · Música de fondo",
+    file: "/audio/the-blue-valley.mp3",
+    fileName: "uplink-the-blue-valley-original-soundtrack.mp3",
+    fileOnly: true,
+  },
   {
     id: "protocolo-oscuro",
     title: "Protocolo Oscuro",
@@ -27,9 +43,33 @@ export const SYNTH_TRACKS: readonly SynthTrack[] = [
     file: "/audio/pulso-neon.mp3",
     fileName: "uplink-pulso-neon.mp3",
   },
+  {
+    id: "ciberespacio-1995",
+    title: "Ciberespacio 1995",
+    description: "Cyberpunk noventero · 126 BPM",
+    bpm: 126,
+    file: "/audio/ciberespacio-1995.mp3",
+    fileName: "uplink-ciberespacio-1995.mp3",
+  },
+  {
+    id: "lluvia-digital",
+    title: "Lluvia Digital",
+    description: "Ambient de lluvia de código · 92 BPM",
+    bpm: 92,
+    file: "/audio/lluvia-digital.mp3",
+    fileName: "uplink-lluvia-digital.mp3",
+  },
+  {
+    id: "nodo-cero",
+    title: "Nodo Cero",
+    description: "Thriller tecnológico · 116 BPM",
+    bpm: 116,
+    file: "/audio/nodo-cero.mp3",
+    fileName: "uplink-nodo-cero.mp3",
+  },
 ] as const
 
-export const DEFAULT_TRACK_ID: SynthTrackId = "protocolo-oscuro"
+export const DEFAULT_TRACK_ID: SynthTrackId = "the-blue-valley"
 
 export function isSynthTrackId(value: unknown): value is SynthTrackId {
   return typeof value === "string" && SYNTH_TRACKS.some((track) => track.id === value)
@@ -81,7 +121,45 @@ const NEON_PROGRESSION: ChordBar[] = [
   { bass: 38, chord: [50, 54, 57] },
 ]
 
-const SCORES: Record<SynthTrackId, TrackScore> = {
+// Do# menor: C#m · C#m · A · A · E · E · B · B
+const CYBER_PROGRESSION: ChordBar[] = [
+  { bass: 37, chord: [49, 52, 56] },
+  { bass: 37, chord: [49, 52, 56] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 40, chord: [52, 56, 59] },
+  { bass: 40, chord: [52, 56, 59] },
+  { bass: 35, chord: [47, 51, 54] },
+  { bass: 35, chord: [47, 51, 54] },
+]
+
+// Mi menor: Em · Em · C · C · Am · Am · B · B
+const RAIN_PROGRESSION: ChordBar[] = [
+  { bass: 40, chord: [52, 55, 59] },
+  { bass: 40, chord: [52, 55, 59] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 35, chord: [47, 51, 54] },
+  { bass: 35, chord: [47, 51, 54] },
+]
+
+// Fa menor: Fm · Fm · Db · Db · Bbm · Bbm · C · C
+const NODE_PROGRESSION: ChordBar[] = [
+  { bass: 41, chord: [53, 56, 60] },
+  { bass: 41, chord: [53, 56, 60] },
+  { bass: 37, chord: [49, 53, 56] },
+  { bass: 37, chord: [49, 53, 56] },
+  { bass: 34, chord: [46, 49, 53] },
+  { bass: 34, chord: [46, 49, 53] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 36, chord: [48, 52, 55] },
+]
+
+type SynthScoreId = Exclude<SynthTrackId, "the-blue-valley">
+
+const SCORES: Record<SynthScoreId, TrackScore> = {
   "protocolo-oscuro": {
     bpm: 100,
     bars: DARK_PROGRESSION,
@@ -105,6 +183,42 @@ const SCORES: Record<SynthTrackId, TrackScore> = {
     bassSteps: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
     padCutoff: 920,
     arpCutoff: 2800,
+  },
+  "ciberespacio-1995": {
+    bpm: 126,
+    bars: CYBER_PROGRESSION,
+    arpPattern: [0, 1, 2, 3, 2, 3, 1, 2, 0, 1, 2, 3, 3, 2, 1, 0],
+    kick: [0, 3, 8, 10],
+    snare: [4, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    openHat: [2, 6, 10, 14],
+    bassSteps: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    padCutoff: 900,
+    arpCutoff: 3200,
+  },
+  "lluvia-digital": {
+    bpm: 92,
+    bars: RAIN_PROGRESSION,
+    arpPattern: [0, 0, 1, 2, 1, 0, 2, 3, 0, 0, 1, 2, 3, 2, 1, 0],
+    kick: [0, 10],
+    snare: [8],
+    hat: [2, 6, 10, 14],
+    openHat: [],
+    bassSteps: [0, 3, 6, 8, 11, 14],
+    padCutoff: 700,
+    arpCutoff: 1900,
+  },
+  "nodo-cero": {
+    bpm: 116,
+    bars: NODE_PROGRESSION,
+    arpPattern: [0, 2, 1, 3, 0, 2, 1, 3, 2, 1, 3, 2, 0, 1, 2, 3],
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    openHat: [6, 14],
+    bassSteps: [0, 1, 3, 4, 6, 8, 9, 11, 12, 14],
+    padCutoff: 860,
+    arpCutoff: 2600,
   },
 }
 
@@ -476,6 +590,7 @@ export function createHackerMusicEngine(initialVolume = 0.7): HackerMusicEngine 
       throw new Error("Web Audio no está disponible en este navegador")
     }
 
+    if (trackId === "the-blue-valley") throw new Error("Esta pista se reproduce desde su archivo de audio")
     const score = SCORES[trackId]
     const ctx = new AudioContext()
     try {

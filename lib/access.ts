@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto"
 import { cookies } from "next/headers"
+import { LOCAL_ACCESS_PASSWORD } from "@/lib/credentials"
 
 export const ACCESS_COOKIE_NAME = "uplink_access"
 export const ACCESS_SESSION_MAX_AGE_SECONDS = 60 * 60 * 12
@@ -26,7 +27,7 @@ function readAccessPassword(): string | null {
     if (!latest || suffix > latest.suffix) latest = { suffix, value }
   }
 
-  return latest?.value ?? null
+  return latest?.value ?? (LOCAL_ACCESS_PASSWORD || null)
 }
 
 function fingerprint(value: string): Buffer {

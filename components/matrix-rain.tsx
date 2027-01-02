@@ -1,10 +1,13 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { prefersReducedData } from "@/lib/network"
 
 const GLYPHS = "01アイウエオカキクケコサシスセソタチツテトナニヌネノ<>/{}[];=+$#@%"
 const FONT_SIZE = 16
-const TRAIL_CELLS = 22
+const TRAIL_CELLS = 18
+const FRAME_INTERVAL_MS = 1000 / 30
+const MAX_DPR = 1.5
 
 interface Column {
   y: number
@@ -27,9 +30,9 @@ function createColumn(height: number): Column {
 }
 
 /**
- * Lluvia de caracteres estilo Matrix con movimiento continuo por tiempo real, estelas suaves
- * dibujadas de forma explícita y glifos que cambian con calma. Se detiene con "reducir movimiento"
- * o con la pestaña oculta.
+ * Lluvia de caracteres estilo Matrix. Se dibuja a 30 fps con estelas cortas y sin sombras
+ * difuminadas para no cargar la CPU; con "reducir movimiento", ahorro de datos o conexión
+ * 2G se dibuja un solo fotograma fijo. Se detiene por completo con la pestaña oculta.
  */
 export function MatrixRain() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -45,8 +48,12 @@ export function MatrixRain() {
     let height = 0
     let frame = 0
     let last = 0
+    let lastDraw = 0
     let elapsed = 0
     let glyphClock = 0
+    let disposed = false
+
+    const shouldFreeze = () => motion.matches || prefersReducedData()
 
     const palette = () =>
       document.documentElement.classList.contains("dark")
@@ -61,7 +68,7 @@ export function MatrixRain() {
 
       const span = height / FONT_SIZE + TRAIL_CELLS
       glyphClock += dt
-      const mutateGlyphs = glyphClock > 0.24
+      const mutateGlyphs = glyphClock > 0.32
       if (mutateGlyphs) glyphClock = 0
 
       for (let i = 0; i < columns.length; i++) {
@@ -82,8 +89,8 @@ export function MatrixRain() {
 
         const x = i * FONT_SIZE
         const headY = column.y * FONT_SIZE
-        const trail = 9 + Math.floor(column.depth * 13)
-        const maxAlpha = 0.2 + column.depth * 0.36
+        const trail = 6 + Math.floor(column.depth * 9)
+        const maxAlpha = 0.18 + column.depth * 0.32
         const shimmer = 0.88 + 0.12 * Math.sin(clock * 0.6 + column.wobble)
         const len = column.glyphs.length
         const baseIndex = Math.floor(column.y) + len * 4
@@ -94,70 +101,94 @@ export function MatrixRain() {
           const glyph = column.glyphs[(((baseIndex - t) % len) + len) % len]
 
           if (t === 0) {
-            ctx.shadowColor = `rgba(${head}, 0.7)`
-            ctx.shadowBlur = 8
-            ctx.fillStyle = `rgba(${head}, ${(0.68 + column.depth * 0.24) * shimmer})`
-            ctx.fillText(glyph, x, y)
-            ctx.shadowBlur = 0
+            ctx.fillStyle = `rgba(${head}, ${(0.78 + column.depth * 0.2) * shimmer})`
           } else {
-            const fade = Math.pow(1 - t / (trail + 1), 2.1)
+            const fade = (1 - t / (trail + 1)) ** 2.1
             const tinted = column.depth > 0.8 && t % 5 === 2
             ctx.fillStyle = `rgba(${tinted ? accent : base}, ${maxAlpha * fade})`
-            ctx.fillText(glyph, x, y)
           }
+          ctx.fillText(glyph, x, y)
         }
       }
     }
 
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+    }
+
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop)
+      if (now - lastDraw < FRAME_INTERVAL_MS) return
+      const dt = Math.min(0.12, Math.max(0.001, (now - last) / 1000))
+      last = now
+      lastDraw = now
+      elapsed += dt
+      draw(dt, elapsed)
+    }
+
+    const start = () => {
+      if (disposed) return
+      stop()
+      if (shouldFreeze()) {
+        draw(0, elapsed)
+        return
+      }
+      last = performance.now()
+      lastDraw = last
+      frame = requestAnimationFrame(loop)
+    }
+
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR)
       width = window.innerWidth
       height = window.innerHeight
-      canvas.width = width * ratio
-      canvas.height = height * ratio
+      if (!width || !height) return
+      canvas.width = Math.round(width * ratio)
+      canvas.height = Math.round(height * ratio)
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       columns = Array.from({ length: Math.ceil(width / FONT_SIZE) + 1 }, () => createColumn(height))
       draw(0, elapsed)
     }
 
-    const loop = (now: number) => {
-      frame = requestAnimationFrame(loop)
-      if (document.hidden) {
-        last = now
-        return
-      }
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
-      last = now
-      elapsed += dt
-      draw(dt, elapsed)
-    }
-
-    const applyMotion = () => {
-      cancelAnimationFrame(frame)
-      if (motion.matches) {
-        frame = 0
-        draw(0, elapsed)
-      } else {
-        last = performance.now()
-        frame = requestAnimationFrame(loop)
-      }
-    }
-
     const onVisibility = () => {
-      last = performance.now()
+      if (document.hidden) stop()
+      else start()
+    }
+
+    const onMotionChange = () => start()
+
+    let resizeFrame = 0
+    const onResize = () => {
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        resize()
+        if (!frame) draw(0, elapsed)
+      })
     }
 
     resize()
-    applyMotion()
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", onResize)
     document.addEventListener("visibilitychange", onVisibility)
-    motion.addEventListener("change", applyMotion)
+    motion.addEventListener("change", onMotionChange)
+
+    let idleId = 0
+    let startTimer = 0
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 700 })
+    } else {
+      startTimer = window.setTimeout(start, 200)
+    }
 
     return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("resize", resize)
+      disposed = true
+      stop()
+      cancelAnimationFrame(resizeFrame)
+      if (idleId) window.cancelIdleCallback(idleId)
+      window.clearTimeout(startTimer)
+      window.removeEventListener("resize", onResize)
       document.removeEventListener("visibilitychange", onVisibility)
-      motion.removeEventListener("change", applyMotion)
+      motion.removeEventListener("change", onMotionChange)
     }
   }, [])
 

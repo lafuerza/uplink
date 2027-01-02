@@ -37,6 +37,7 @@ import {
   resolveVipPresetDays,
   type GeneratedLicense,
 } from "@/lib/license-types"
+import { postJson } from "@/lib/api-client"
 import { BREACH_LABELS, triggerBreach } from "@/lib/hacker-fx"
 
 interface VipFormValues {
@@ -187,28 +188,25 @@ export function GenerateVipLicenseForm() {
     setIsGenerating(true)
 
     try {
-      const response = await fetch("/api/license/generate-vip", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-license-admin-secret": adminSecret,
-        },
-        body: JSON.stringify({
+      const result = await postJson<GeneratedLicense>(
+        "/api/license/generate-vip",
+        {
           ...parsed.data,
           clientDate: today ? formatIsoDate(today) : undefined,
-        }),
-      })
-      const data = await response.json()
+        },
+        {
+          headers: { "x-license-admin-secret": adminSecret },
+          fallbackError: "Error al generar la licencia VIP",
+        }
+      )
 
-      if (!response.ok) {
-        setRequestError(data.error ?? "Error al generar la licencia VIP")
+      if (!result.ok) {
+        setRequestError(result.message)
         return
       }
 
-      setGeneratedLicense(data as GeneratedLicense)
+      setGeneratedLicense(result.data)
       triggerBreach(BREACH_LABELS.vipForged)
-    } catch {
-      setRequestError("No se pudo conectar con el servidor de licencias")
     } finally {
       setIsGenerating(false)
     }

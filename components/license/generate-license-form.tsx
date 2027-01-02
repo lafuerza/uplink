@@ -23,6 +23,7 @@ import {
   type GeneratedLicense,
   type RenewalMode,
 } from "@/lib/license-types"
+import { postJson } from "@/lib/api-client"
 import { BREACH_LABELS, triggerBreach } from "@/lib/hacker-fx"
 
 interface GenerateFormValues {
@@ -141,25 +142,18 @@ export function GenerateLicenseForm() {
     setIsGenerating(true)
 
     try {
-      const response = await fetch("/api/license/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-license-admin-secret": adminSecret,
-        },
-        body: JSON.stringify(parsed.data),
+      const result = await postJson<GeneratedLicense>("/api/license/generate", parsed.data, {
+        headers: { "x-license-admin-secret": adminSecret },
+        fallbackError: "Error al generar la licencia",
       })
-      const data = await response.json()
 
-      if (!response.ok) {
-        setRequestError(data.error ?? "Error al generar la licencia")
+      if (!result.ok) {
+        setRequestError(result.message)
         return
       }
 
-      setGeneratedLicense(data as GeneratedLicense)
+      setGeneratedLicense(result.data)
       triggerBreach(BREACH_LABELS.forged)
-    } catch {
-      setRequestError("No se pudo conectar con el servidor de licencias")
     } finally {
       setIsGenerating(false)
     }

@@ -13,6 +13,7 @@ import {
   masterPasswordInputSchema,
   type MasterPasswordHashResponse,
 } from "@/lib/master-password-types"
+import { postJson } from "@/lib/api-client"
 import { BREACH_LABELS, triggerBreach } from "@/lib/hacker-fx"
 
 export function MasterPasswordHashForm() {
@@ -36,25 +37,18 @@ export function MasterPasswordHashForm() {
     setIsGenerating(true)
 
     try {
-      const response = await fetch("/api/license/master-hash", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(parsed.data),
+      const result = await postJson<MasterPasswordHashResponse>("/api/license/master-hash", parsed.data, {
+        fallbackError: "Error al generar el hash",
       })
-      const data = await response.json()
 
-      if (!response.ok) {
+      if (!result.ok) {
         setGeneratedHash(null)
-        setRequestError(data.error ?? "Error al generar el hash")
+        setRequestError(result.message)
         return
       }
 
-      setGeneratedHash((data as MasterPasswordHashResponse).hash)
+      setGeneratedHash(result.data.hash)
       triggerBreach(BREACH_LABELS.hashed)
-    } catch {
-      setRequestError("No se pudo conectar con el servidor de licencias")
     } finally {
       setIsGenerating(false)
     }

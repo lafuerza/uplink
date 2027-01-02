@@ -3,7 +3,6 @@
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { openManifestoSpotlight } from "@/lib/manifesto"
-import { setManifestoDisabled } from "@/lib/manifesto-preference"
 
 interface BrandMarkProps {
   className?: string
@@ -11,7 +10,6 @@ interface BrandMarkProps {
 
 export function BrandMark({ className }: BrandMarkProps) {
   const handleActivate = () => {
-    setManifestoDisabled(false)
     openManifestoSpotlight()
   }
 
@@ -35,6 +33,8 @@ export function BrandMark({ className }: BrandMarkProps) {
         sizes="96px"
         className="brand-mark-photo object-cover object-center"
       />
+      <span className="brand-sheen" aria-hidden="true" />
+      <span className="brand-scanline" aria-hidden="true" />
     </button>
   )
 }

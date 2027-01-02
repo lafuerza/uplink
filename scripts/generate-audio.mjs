@@ -32,6 +32,41 @@ const NEON_PROGRESSION = [
   { bass: 38, chord: [50, 54, 57] },
 ]
 
+const CYBER_PROGRESSION = [
+  { bass: 37, chord: [49, 52, 56] },
+  { bass: 37, chord: [49, 52, 56] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 40, chord: [52, 56, 59] },
+  { bass: 40, chord: [52, 56, 59] },
+  { bass: 35, chord: [47, 51, 54] },
+  { bass: 35, chord: [47, 51, 54] },
+]
+
+const RAIN_PROGRESSION = [
+  { bass: 40, chord: [52, 55, 59] },
+  { bass: 40, chord: [52, 55, 59] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 33, chord: [45, 48, 52] },
+  { bass: 35, chord: [47, 51, 54] },
+  { bass: 35, chord: [47, 51, 54] },
+]
+
+const NODE_PROGRESSION = [
+  { bass: 41, chord: [53, 56, 60] },
+  { bass: 41, chord: [53, 56, 60] },
+  { bass: 37, chord: [49, 53, 56] },
+  { bass: 37, chord: [49, 53, 56] },
+  { bass: 34, chord: [46, 49, 53] },
+  { bass: 34, chord: [46, 49, 53] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 36, chord: [48, 52, 55] },
+]
+
+// the-blue-valley.mp3 es la banda sonora aportada por el usuario y no se genera aquí:
+// así este script nunca la sobrescribe.
 const TRACKS = [
   {
     id: "protocolo-oscuro",
@@ -60,6 +95,48 @@ const TRACKS = [
     bassSteps: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
     padCutoff: 920,
     arpCutoff: 2800,
+  },
+  {
+    id: "ciberespacio-1995",
+    title: "Ciberespacio 1995",
+    bpm: 126,
+    bars: CYBER_PROGRESSION,
+    arpPattern: [0, 1, 2, 3, 2, 3, 1, 2, 0, 1, 2, 3, 3, 2, 1, 0],
+    kick: [0, 3, 8, 10],
+    snare: [4, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    openHat: [2, 6, 10, 14],
+    bassSteps: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    padCutoff: 900,
+    arpCutoff: 3200,
+  },
+  {
+    id: "lluvia-digital",
+    title: "Lluvia Digital",
+    bpm: 92,
+    bars: RAIN_PROGRESSION,
+    arpPattern: [0, 0, 1, 2, 1, 0, 2, 3, 0, 0, 1, 2, 3, 2, 1, 0],
+    kick: [0, 10],
+    snare: [8],
+    hat: [2, 6, 10, 14],
+    openHat: [],
+    bassSteps: [0, 3, 6, 8, 11, 14],
+    padCutoff: 700,
+    arpCutoff: 1900,
+  },
+  {
+    id: "nodo-cero",
+    title: "Nodo Cero",
+    bpm: 116,
+    bars: NODE_PROGRESSION,
+    arpPattern: [0, 2, 1, 3, 0, 2, 1, 3, 2, 1, 3, 2, 0, 1, 2, 3],
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    openHat: [6, 14],
+    bassSteps: [0, 1, 3, 4, 6, 8, 9, 11, 12, 14],
+    padCutoff: 860,
+    arpCutoff: 2600,
   },
 ]
 
@@ -292,7 +369,11 @@ function writeWav(path, left, right) {
 const outDir = join(process.cwd(), "public", "audio")
 mkdirSync(outDir, { recursive: true })
 
-for (const track of TRACKS) {
+// Argumentos opcionales: ids de pista a regenerar (sin argumentos, todas).
+const requested = new Set(process.argv.slice(2))
+const selected = requested.size > 0 ? TRACKS.filter((track) => requested.has(track.id)) : TRACKS
+
+for (const track of selected) {
   const started = Date.now()
   const { left, right, seconds } = renderTrack(track)
   const wavPath = join(outDir, `${track.id}.wav`)
