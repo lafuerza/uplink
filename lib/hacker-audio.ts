@@ -1,4 +1,5 @@
 export type SynthTrackId =
+  | "the-blue-valley"
   | "protocolo-oscuro"
   | "pulso-neon"
   | "ciberespacio-1995"
@@ -16,6 +17,14 @@ export interface SynthTrack {
 }
 
 export const SYNTH_TRACKS: readonly SynthTrack[] = [
+  {
+    id: "the-blue-valley",
+    title: "Uplink • The Blue Valley",
+    description: "Original cinematográfico · 96 BPM",
+    bpm: 96,
+    file: "/audio/the-blue-valley.mp3",
+    fileName: "uplink-the-blue-valley.mp3",
+  },
   {
     id: "protocolo-oscuro",
     title: "Protocolo Oscuro",
@@ -58,7 +67,7 @@ export const SYNTH_TRACKS: readonly SynthTrack[] = [
   },
 ] as const
 
-export const DEFAULT_TRACK_ID: SynthTrackId = "protocolo-oscuro"
+export const DEFAULT_TRACK_ID: SynthTrackId = "the-blue-valley"
 
 export function isSynthTrackId(value: unknown): value is SynthTrackId {
   return typeof value === "string" && SYNTH_TRACKS.some((track) => track.id === value)
@@ -85,6 +94,18 @@ interface TrackScore {
 const midiToHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12)
 const clampVolume = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0.7))
 const gainForVolume = (value: number) => 0.9 * Math.pow(clampVolume(value), 1.4)
+
+// La menor luminosa: Am · Am · F · F · C · C · G · G
+const VALLEY_PROGRESSION: ChordBar[] = [
+  { bass: 45, chord: [57, 60, 64] },
+  { bass: 45, chord: [57, 60, 64] },
+  { bass: 41, chord: [53, 57, 60] },
+  { bass: 41, chord: [53, 57, 60] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 36, chord: [48, 52, 55] },
+  { bass: 43, chord: [55, 59, 62] },
+  { bass: 43, chord: [55, 59, 62] },
+]
 
 // Re menor: Dm · Dm · Bb · Bb · Gm · Gm · A · A
 const DARK_PROGRESSION: ChordBar[] = [
@@ -147,6 +168,18 @@ const NODE_PROGRESSION: ChordBar[] = [
 ]
 
 const SCORES: Record<SynthTrackId, TrackScore> = {
+  "the-blue-valley": {
+    bpm: 96,
+    bars: VALLEY_PROGRESSION,
+    arpPattern: [0, 2, 1, 3, 2, 1, 3, 2, 0, 2, 1, 3, 2, 3, 1, 2],
+    kick: [0, 8, 11],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    openHat: [2, 6, 10, 14],
+    bassSteps: [0, 3, 6, 8, 11, 14],
+    padCutoff: 1100,
+    arpCutoff: 3000,
+  },
   "protocolo-oscuro": {
     bpm: 100,
     bars: DARK_PROGRESSION,

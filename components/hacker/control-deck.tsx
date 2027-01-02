@@ -42,6 +42,8 @@ import {
 
 const PLAY_KEY = "uplink-hacker-music"
 const TRACK_KEY = "uplink-hacker-music-track"
+const TRACK_MIGRATION_KEY = "uplink-hacker-music-default-v2"
+const PREVIOUS_DEFAULT_TRACK: Selection = "protocolo-oscuro"
 const VOLUME_KEY = "uplink-hacker-music-volume"
 const HIDDEN_KEY = "uplink-deck-hidden"
 const LOCAL_ID = "local"
@@ -262,6 +264,13 @@ export function ControlDeck() {
         const rawTrack = window.localStorage.getItem(TRACK_KEY)
         if (rawTrack === LOCAL_ID) storedTrack = LOCAL_ID
         else if (isSynthTrackId(rawTrack)) storedTrack = rawTrack
+        // Quien conserve la antigua pista predeterminada pasa una sola vez a la nueva.
+        const migrated = window.localStorage.getItem(TRACK_MIGRATION_KEY) === "1"
+        if (!migrated && (rawTrack === null || rawTrack === PREVIOUS_DEFAULT_TRACK)) {
+          storedTrack = DEFAULT_TRACK_ID
+          window.localStorage.setItem(TRACK_KEY, DEFAULT_TRACK_ID)
+        }
+        if (!migrated) window.localStorage.setItem(TRACK_MIGRATION_KEY, "1")
         const rawVolume = window.localStorage.getItem(VOLUME_KEY)
         if (rawVolume !== null) {
           const parsedVolume = Number(rawVolume)
