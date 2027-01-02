@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import { Share_Tech_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -8,6 +8,7 @@ import { LazyMusic } from '@/components/hacker/lazy-music'
 import { BootSequence } from '@/components/hacker/boot-sequence'
 import { BreachFx } from '@/components/hacker/breach-fx'
 import { HudFrame } from '@/components/hacker/hud-frame'
+import { ViewportGuard } from '@/components/viewport-guard'
 import { ClientIntelProvider } from '@/components/intel/client-intel-provider'
 import { OriginToast } from '@/components/intel/origin-toast'
 import { resolveClientIntel } from '@/lib/client-intel-server'
@@ -26,6 +27,18 @@ export const metadata: Metadata = {
   applicationName: 'UPLINK Licencias',
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f0f6ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a1310' },
+  ],
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -37,6 +50,7 @@ export default async function RootLayout({
     <html lang="es" className={`bg-background ${shareTechMono.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+          <ViewportGuard />
           <ClientIntelProvider serverIntel={serverIntel}>
             <MatrixRain />
             <HudFrame />

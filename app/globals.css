@@ -158,8 +158,25 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    /* Permite desplazarse en ambos ejes, pero nunca pellizcar para ampliar. */
+    touch-action: pan-x pan-y;
+  }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  /* Los campos de formulario siguen siendo editables (escribir, seleccionar y borrar). */
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
   }
 }
 
@@ -407,6 +424,138 @@ label {
   91% { opacity: 0.2; transform: translate(1px, 0.4px); filter: blur(0.4px); }
   93% { opacity: 0.16; transform: translate(-0.6px, 0); filter: blur(0.3px); }
   95% { opacity: 0; transform: none; filter: blur(0); }
+}
+
+/* Palabra clave élite: relleno holográfico con barrido de luz, cortes cromáticos
+   ocasionales y una regla de escaneo que recorre la base de UPLINK_LICENSES. */
+.elite-word {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.18em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  background-image: linear-gradient(
+    102deg,
+    var(--foreground) 0%,
+    var(--foreground) 32%,
+    var(--neon) 45%,
+    color-mix(in oklab, var(--neon) 45%, var(--neon-2)) 51%,
+    var(--neon) 57%,
+    var(--foreground) 70%,
+    var(--foreground) 100%
+  );
+  /* El degradado se repite para que ninguna letra quede sin relleno mientras barre. */
+  background-size: 240% 100%;
+  background-position: 0% 0;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter:
+    drop-shadow(0 0 12px color-mix(in oklab, var(--neon) 34%, transparent))
+    drop-shadow(0 0 1.5px color-mix(in oklab, var(--neon) 55%, transparent));
+  animation: elite-sheen 6.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes elite-sheen {
+  0%, 45% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+.elite-word::before,
+.elite-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.elite-word::before {
+  color: var(--neon-2);
+  -webkit-text-fill-color: var(--neon-2);
+  clip-path: inset(0 0 55% 0);
+  animation: elite-glitch-a 6.2s linear infinite;
+}
+
+.elite-word::after {
+  color: var(--signal);
+  -webkit-text-fill-color: var(--signal);
+  clip-path: inset(55% 0 0 0);
+  animation: elite-glitch-b 6.2s linear infinite;
+}
+
+@keyframes elite-glitch-a {
+  0%, 84%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 55% 0); }
+  86% { opacity: 0.5; transform: translate(-2px, 0); clip-path: inset(6% 0 58% 0); }
+  88% { opacity: 0.28; transform: translate(1.4px, -0.6px); clip-path: inset(38% 0 36% 0); }
+  90% { opacity: 0.46; transform: translate(-1.2px, 0.5px); clip-path: inset(64% 0 10% 0); }
+  92% { opacity: 0; transform: none; clip-path: inset(0 0 55% 0); }
+}
+
+@keyframes elite-glitch-b {
+  0%, 84%, 100% { opacity: 0; transform: none; clip-path: inset(55% 0 0 0); }
+  85% { opacity: 0.42; transform: translate(2px, 0.3px); clip-path: inset(52% 0 10% 0); }
+  87% { opacity: 0.26; transform: translate(-1.4px, 0); clip-path: inset(20% 0 56% 0); }
+  89% { opacity: 0.4; transform: translate(1.2px, -0.5px); clip-path: inset(8% 0 74% 0); }
+  91% { opacity: 0; transform: none; clip-path: inset(55% 0 0 0); }
+}
+
+.elite-rule {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--neon) 42%, transparent) 18%,
+    color-mix(in oklab, var(--neon) 42%, transparent) 82%,
+    transparent
+  );
+}
+
+.elite-rule::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--neon) 45%,
+    color-mix(in oklab, var(--neon) 45%, oklch(0.99 0 0)) 50%,
+    var(--neon) 55%,
+    transparent
+  );
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--neon) 70%, transparent));
+  animation: elite-rule-run 4.6s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+}
+
+@keyframes elite-rule-run {
+  0% { transform: translateX(-130%); opacity: 0; }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateX(300%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elite-word,
+  .elite-word::before,
+  .elite-word::after,
+  .elite-rule::after {
+    animation: none;
+  }
+  .elite-rule::after {
+    opacity: 0;
+  }
 }
 
 .cursor-blink::after {

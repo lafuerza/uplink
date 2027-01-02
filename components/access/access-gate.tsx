@@ -92,8 +92,9 @@ export function AccessGate() {
             <HoloLogo />
             <div className="space-y-2">
               <h1 id="access-title" className="auth-title">
-                <span className="glitch" data-text="UPLINK_LICENSES" aria-hidden="true">
+                <span className="glitch elite-word" data-text="UPLINK_LICENSES" aria-hidden="true">
                   <ScrambleText text="UPLINK_LICENSES" durationMs={1000} />
+                  <span className="elite-rule" />
                 </span>
                 <span className="sr-only">UPLINK_LICENSES</span>
               </h1>

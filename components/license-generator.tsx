@@ -29,9 +29,11 @@ export default function LicenseGenerator({ initialSection }: LicenseGeneratorPro
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-                    <span className="glitch cursor-blink" data-text="UPLINK_LICENSES" aria-hidden="true">
+                    <span className="glitch elite-word" data-text="UPLINK_LICENSES" aria-hidden="true">
                       UPLINK_LICENSES
+                      <span className="elite-rule" />
                     </span>
+                    <span className="cursor-blink" aria-hidden="true" />
                     <span className="sr-only">UPLINK_LICENSES</span>
                   </h1>
                   <span className="wanted-chip">
