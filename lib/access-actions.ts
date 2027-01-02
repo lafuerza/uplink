@@ -13,9 +13,8 @@ export type LoginState = {
   error: string | null
 }
 
-const INCORRECT_PASSWORD_MESSAGE = "Acceso denegado :: clave inválida. El intento quedó registrado en el nodo 7F."
-const NOT_CONFIGURED_MESSAGE =
-  "Núcleo sin llave :: falta configurar la contraseña maestra en config/uplink-credentials.json."
+const INCORRECT_PASSWORD_MESSAGE = "Acceso denegado :: clave maestra inválida. Intento registrado en el nodo 7F."
+const NOT_CONFIGURED_MESSAGE = "Núcleo sin llave :: define la clave maestra en config/uplink-credentials.json."
 const MAX_PASSWORD_LENGTH = 256
 
 export async function loginAction(_previousState: LoginState, formData: FormData): Promise<LoginState> {

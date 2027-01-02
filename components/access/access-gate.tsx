@@ -104,9 +104,9 @@ export function AccessGate() {
                 <span className="auth-prompt-caret" aria-hidden="true">
                   &gt;
                 </span>
-                Inserte la clave maestra para descifrar la consola.
+                Introduce la clave maestra para descifrar la consola.
               </p>
-              <p className="auth-sub">Enlace cifrado AES-256-GCM · Nodo 7F · Acceso monitorizado</p>
+              <p className="auth-sub">Canal cifrado TLS 1.3 · Nodo 7F · Sesión auditada</p>
             </div>
           </div>
 
@@ -115,7 +115,7 @@ export function AccessGate() {
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="access-password" className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Clave de acceso
+                  Clave maestra
                 </Label>
                 <span className="auth-level">Nivel 0 · Root</span>
               </div>
@@ -136,7 +136,7 @@ export function AccessGate() {
                   type="button"
                   className="auth-eye"
                   onClick={() => setShowPassword((current) => !current)}
-                  aria-label={showPassword ? "Ocultar la clave de acceso" : "Mostrar la clave de acceso"}
+                  aria-label={showPassword ? "Ocultar la clave maestra" : "Mostrar la clave maestra"}
                   aria-pressed={showPassword}
                 >
                   {showPassword ? (
@@ -158,7 +158,7 @@ export function AccessGate() {
             <Button type="submit" className="auth-submit w-full" disabled={isPending}>
               {isPending ? (
                 <span className="auth-submit-pending">
-                  Verificando huella
+                  Validando clave maestra
                   <span className="auth-dots" aria-hidden="true">
                     <i />
                     <i />
